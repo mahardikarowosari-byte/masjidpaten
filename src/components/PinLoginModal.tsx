@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Lock, X } from 'lucide-react';
 import {
   clearFailedAttempts,
+  fetchPinStatus,
   getLockoutRemainingSec,
-  hasConfiguredPin,
   recordFailedAttempt,
   saveNewPin,
   verifyPin,
@@ -28,7 +28,15 @@ export const PinLoginModal: React.FC<PinLoginModalProps> = ({ open, onClose, onS
 
   useEffect(() => {
     if (!open) return;
-    setStage(hasConfiguredPin() ? 'login' : 'create');
+    setStage('login');
+    void (async () => {
+      try {
+        const status = await fetchPinStatus();
+        setStage(status.configured ? 'login' : 'create');
+      } catch {
+        setError('Tidak dapat terhubung ke server. Coba lagi.');
+      }
+    })();
     setDigits(['', '', '', '']);
     setFirstPin('');
     setError('');
@@ -195,7 +203,7 @@ export const PinLoginModal: React.FC<PinLoginModalProps> = ({ open, onClose, onS
     stage === 'login'
       ? 'Masukkan 4 angka PIN untuk membuka halaman pengelola.'
       : stage === 'create'
-        ? 'Belum ada PIN di perangkat ini. Buat 4 angka PIN baru untuk akses masuk.'
+        ? 'Belum ada PIN pengurus di server. Buat 4 angka PIN baru untuk akses masuk di semua perangkat.'
         : 'Masukkan kembali 4 angka PIN yang baru Anda buat.';
 
   const submitLabel =

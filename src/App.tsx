@@ -1,8 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, BellRing, PauseCircle, Volume2, VolumeX } from 'lucide-react';
-import Swal from 'sweetalert2';
-import { auth, googleProvider } from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { PinLoginModal } from './components/PinLoginModal';
@@ -53,7 +50,6 @@ import {
 import {
   batchDeleteTransactionsCloud,
   batchImportTransactionsCloud,
-  checkAdminDocument,
   compressImageToDataUrl,
   createFinanceLedgerCloud,
   deleteAgendaEventCloud,
@@ -68,7 +64,6 @@ import {
   deleteTransactionCloud,
   deleteZakatRecipientCloud,
   deleteZakatRecordCloud,
-  isUserAdmin,
   loadAllMosqueData,
   restoreBackupToCloud,
   saveAgendaEventCloud,
@@ -88,17 +83,17 @@ import {
   updateFinanceLedgerCloud,
   type MosqueBackupData,
 } from './services/mosqueDataService';
-import { confirmAction, notifyError, notifyInfo, notifySuccess } from './utils/alerts';
+import { confirmAction, notifyError, notifySuccess } from './utils/alerts';
+import { fetchPinStatus, logoutPin } from './utils/pinAuth';
 
 function MainApp() {
   const [activeTab, setActiveTab] = useState<MenuTab>('dasbor');
   const [profilSubTab, setProfilSubTab] = useState<ProfilSubTab>('umum');
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
   const [pinUnlocked, setPinUnlocked] = useState(false);
+  const isAdmin = pinUnlocked;
   const [pinModalOpen, setPinModalOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const pinWaiterRef = useRef<((ok: boolean) => void) | null>(null);
   const [loadingData, setLoadingData] = useState(true);
   const [hasCloudData, setHasCloudData] = useState(false);
 
@@ -121,17 +116,7 @@ function MainApp() {
   );
   const [qurbanRecords, setQurbanRecords] = useState<QurbanRecord[]>(DEFAULT_QURBAN_RECORDS);
   const [agendaEvents, setAgendaEvents] = useState<AgendaEvent[]>(DEFAULT_AGENDA_EVENTS);
-  const [prayerConfig, setPrayerConfig] = useState<PrayerConfig>(() => {
-    try {
-      const raw = localStorage.getItem('mbm_prayer_config_local_v1');
-      if (raw) {
-        return { ...DEFAULT_PRAYER_CONFIG, ...(JSON.parse(raw) as Partial<PrayerConfig>) };
-      }
-    } catch {
-      // ignore invalid cache
-    }
-    return DEFAULT_PRAYER_CONFIG;
-  });
+  const [prayerConfig, setPrayerConfig] = useState<PrayerConfig>(DEFAULT_PRAYER_CONFIG);
 
   const reminderState = usePrayerReminder(prayerConfig);
 
@@ -143,24 +128,22 @@ function MainApp() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Listen to Firebase Auth state
+  // Sesi PIN server: bila cookie sesi masih valid, langsung terbuka sebagai pengurus.
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u) => {
-      setUser(u);
-      if (u) {
-        const hasAdminDoc = await checkAdminDocument(u.uid);
-        setIsAdmin(isUserAdmin(u.email, hasAdminDoc));
-      } else {
-        setIsAdmin(false);
+    void (async () => {
+      try {
+        const status = await fetchPinStatus();
+        if (status.authenticated) setPinUnlocked(true);
+      } catch {
+        // server belum terjangkau; tampilkan mode publik
       }
-      setAuthReady(true);
-    });
-    return unsub;
+    })();
   }, []);
 
-  // Load Firestore data once auth readiness resolves
-  const refreshData = useCallback(async (adminFlag: boolean) => {
-    setLoadingData(true);
+  // Muat data dari server sendiri; polling berkala + saat window focus agar
+  // sinkron otomatis di semua perangkat (hanya state data yang disegarkan).
+  const refreshData = useCallback(async (adminFlag: boolean, silent = false) => {
+    if (!silent) setLoadingData(true);
     try {
       const bundle = await loadAllMosqueData(adminFlag);
       setProfile(bundle.profile);
@@ -176,126 +159,74 @@ function MainApp() {
       setZakatRecipients(bundle.zakatRecipients);
       setQurbanRecords(bundle.qurbanRecords);
       setAgendaEvents(bundle.agendaEvents);
-      if (bundle.hasCloudData) {
-        setPrayerConfig(bundle.prayerConfig);
-      } else {
-        try {
-          const raw = localStorage.getItem('mbm_prayer_config_local_v1');
-          if (raw) {
-            setPrayerConfig({
-              ...bundle.prayerConfig,
-              ...(JSON.parse(raw) as Partial<PrayerConfig>),
-            });
-          } else {
-            setPrayerConfig(bundle.prayerConfig);
-          }
-        } catch {
-          setPrayerConfig(bundle.prayerConfig);
-        }
-      }
+      setPrayerConfig(bundle.prayerConfig);
       setHasCloudData(bundle.hasCloudData);
     } catch (err) {
-      console.error('Gagal memuat data Firestore:', err);
+      console.error('Gagal memuat data dari server:', err);
     } finally {
-      setLoadingData(false);
+      if (!silent) setLoadingData(false);
     }
   }, []);
 
   useEffect(() => {
-    if (!authReady) return;
-    void refreshData(isAdmin);
-  }, [authReady, isAdmin, refreshData]);
+    void refreshData(pinUnlocked);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinUnlocked]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refreshData(pinUnlocked, true);
+    }, 15_000);
+    const onFocus = () => void refreshData(pinUnlocked, true);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [pinUnlocked, refreshData]);
 
   /**
-   * Ensures cloud seed exists when an admin writes for the first time,
-   * or prompts guest users to sign in with Google or continue in temporary local session.
+   * Memastikan sesi PIN pengurus valid sebelum menulis; semua perubahan
+   * disimpan ke server sendiri. Bila belum masuk, buka modal PIN dan tunggu.
    */
-  const ensureWriteContext = async (): Promise<'cloud' | 'local' | 'cancel'> => {
-    if (isAdmin && auth.currentUser) {
-      if (!hasCloudData) {
-        await seedInitialCloudData({
-          profile,
-          boardMembers,
-          ledgers,
-          transactionsByLedger,
-          fridaySchedules,
-          eidSchedules,
-          ramadhanTakjil,
-          ramadhanNgaji,
-          inventoryItems,
-          zakatRecords,
-          zakatRecipients,
-          qurbanRecords,
-          agendaEvents,
-          prayerConfig,
-        });
-        setHasCloudData(true);
-      }
-      return 'cloud';
-    }
-
-    const result = await Swal.fire({
-      icon: 'info',
-      title: 'Akses Penyimpanan Pengurus',
-      text: 'Masuk dengan akun Google Pengurus untuk menyimpan perubahan secara permanen ke database Cloud, atau simpan sementara di sesi peramban ini.',
-      showCancelButton: true,
-      showDenyButton: true,
-      confirmButtonText: 'Masuk Pengurus (Google)',
-      denyButtonText: 'Simpan Sementara (Lokal)',
-      cancelButtonText: 'Batal',
-      buttonsStyling: false,
-      customClass: {
-        popup: 'masjid-swal-popup',
-        title: 'masjid-swal-title',
-        confirmButton: 'masjid-swal-confirm',
-        denyButton: 'masjid-swal-deny',
-        cancelButton: 'masjid-swal-cancel',
-      },
-    });
-
-    if (result.isConfirmed) {
+  const ensureWriteContext = async (): Promise<'cloud' | 'cancel'> => {
+    let unlocked = pinUnlocked;
+    if (!unlocked) {
       try {
-        const cred = await signInWithPopup(auth, googleProvider);
-        const hasAdminDoc = await checkAdminDocument(cred.user.uid);
-        const adminStatus = isUserAdmin(cred.user.email, hasAdminDoc);
-        setIsAdmin(adminStatus);
-        if (!adminStatus) {
-          await notifyInfo(
-            'Akses Terbatas',
-            'Akun ini belum terdaftar sebagai admin pengurus. Perubahan disimpan secara lokal terlebih dahulu.',
-          );
-          return 'local';
-        }
-        if (!hasCloudData) {
-          await seedInitialCloudData({
-            profile,
-            boardMembers,
-            ledgers,
-            transactionsByLedger,
-            fridaySchedules,
-            eidSchedules,
-            ramadhanTakjil,
-            ramadhanNgaji,
-            inventoryItems,
-            zakatRecords,
-            zakatRecipients,
-            qurbanRecords,
-            agendaEvents,
-            prayerConfig,
-          });
-          setHasCloudData(true);
-        }
-        return 'cloud';
+        const status = await fetchPinStatus();
+        unlocked = status.authenticated;
+        if (unlocked) setPinUnlocked(true);
       } catch {
-        return 'cancel';
+        unlocked = false;
       }
     }
-
-    if (result.isDenied) {
-      return 'local';
+    if (!unlocked) {
+      const ok = await new Promise<boolean>((resolve) => {
+        pinWaiterRef.current = resolve;
+        setPinModalOpen(true);
+      });
+      if (!ok) return 'cancel';
     }
-
-    return 'cancel';
+    if (!hasCloudData) {
+      await seedInitialCloudData({
+        profile,
+        boardMembers,
+        ledgers,
+        transactionsByLedger,
+        fridaySchedules,
+        eidSchedules,
+        ramadhanTakjil,
+        ramadhanNgaji,
+        inventoryItems,
+        zakatRecords,
+        zakatRecipients,
+        qurbanRecords,
+        agendaEvents,
+        prayerConfig,
+      });
+      setHasCloudData(true);
+    }
+    return 'cloud';
   };
 
   // --- Logo Upload & Reset ---
@@ -312,9 +243,7 @@ function MainApp() {
       setProfile(updated);
       await notifySuccess(
         'Logo Masjid Diperbarui',
-        mode === 'cloud'
-          ? 'Logo baru telah disimpan ke database Masjid Baitul Mahmud.'
-          : 'Logo baru diterapkan pada tampilan sementara.',
+        'Logo baru telah disimpan ke server Masjid Baitul Mahmud.',
       );
     } catch (err) {
       await notifyError(
@@ -362,9 +291,7 @@ function MainApp() {
       setProfile(updated);
       await notifySuccess(
         'Foto Profil Masjid Diperbarui',
-        mode === 'cloud'
-          ? 'Foto bangunan Masjid Baitul Mahmud berhasil disimpan ke database.'
-          : 'Foto bangunan masjid diterapkan pada tampilan sementara.',
+        'Foto bangunan Masjid Baitul Mahmud berhasil disimpan ke server.',
       );
     } catch (err) {
       await notifyError(
@@ -412,9 +339,7 @@ function MainApp() {
       setProfile(updated);
       await notifySuccess(
         'Background Layar TV Diperbarui',
-        mode === 'cloud'
-          ? 'Gambar background Layar TV berhasil disimpan ke database.'
-          : 'Gambar background Layar TV diterapkan pada sesi sementara.',
+        'Gambar background Layar TV berhasil disimpan ke server.',
       );
     } catch (err) {
       await notifyError(
@@ -694,11 +619,6 @@ function MainApp() {
     if (mode === 'cancel') return;
     if (mode === 'cloud') {
       await savePrayerConfigCloud(config);
-    }
-    try {
-      localStorage.setItem('mbm_prayer_config_local_v1', JSON.stringify(config));
-    } catch {
-      // ignore quota/private storage errors
     }
     setPrayerConfig(config);
     await notifySuccess(
@@ -989,9 +909,7 @@ function MainApp() {
 
       await notifySuccess(
         'Restore Data Berhasil',
-        mode === 'cloud'
-          ? 'Seluruh data backup telah dipulihkan dan disimpan permanen ke database Cloud.'
-          : 'Data backup telah dipulihkan pada sesi sementara peramban ini.',
+'Seluruh data backup telah dipulihkan dan disimpan permanen ke server.',
       );
     } catch (err) {
       await notifyError(
@@ -1030,11 +948,9 @@ function MainApp() {
     });
     if (!confirmed) return;
     try {
+      await logoutPin();
       setPinUnlocked(false);
       setPinModalOpen(false);
-      if (auth.currentUser) {
-        await signOut(auth);
-      }
       setActiveTab('dasbor');
       setProfilSubTab('umum');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1042,14 +958,6 @@ function MainApp() {
       await notifyError('Gagal Keluar', 'Tidak dapat keluar dari sesi saat ini.');
     }
   }, []);
-
-  if (!authReady) {
-    return (
-      <div className="min-h-screen bg-[#FAF9F5] flex items-center justify-center p-6">
-        <div className="text-sm font-medium text-stone-600">Memuat halaman...</div>
-      </div>
-    );
-  }
 
   if (!pinUnlocked) {
     return (
@@ -1073,11 +981,17 @@ function MainApp() {
         />
         <PinLoginModal
           open={pinModalOpen}
-          onClose={() => setPinModalOpen(false)}
+          onClose={() => {
+            setPinModalOpen(false);
+            pinWaiterRef.current?.(false);
+            pinWaiterRef.current = null;
+          }}
           onSuccess={() => {
             setPinModalOpen(false);
             setPinUnlocked(true);
             setActiveTab('dasbor');
+            pinWaiterRef.current?.(true);
+            pinWaiterRef.current = null;
           }}
         />
       </>

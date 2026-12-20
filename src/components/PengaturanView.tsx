@@ -26,7 +26,7 @@ import type {
 import { FIELD_LIMITS } from '../types/mosque';
 import { MosqueLogo } from './MosqueLogo';
 import { notifySuccess, notifyWarning } from '../utils/alerts';
-import { hasConfiguredPin, isValidFourDigitPin, saveNewPin, verifyPin } from '../utils/pinAuth';
+import { fetchPinStatus, isValidFourDigitPin, saveNewPin, verifyPin } from '../utils/pinAuth';
 import {
   FARDHU_PRAYER_OPTIONS,
   REMINDER_PRAYER_OPTIONS,
@@ -143,7 +143,12 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({
   );
   const [savingRunning, setSavingRunning] = useState(false);
 
-  const [pinConfigured, setPinConfigured] = useState<boolean>(() => hasConfiguredPin());
+  const [pinConfigured, setPinConfigured] = useState<boolean>(true);
+  useEffect(() => {
+    void fetchPinStatus()
+      .then((st) => setPinConfigured(st.configured))
+      .catch(() => undefined);
+  }, []);
   const [currentPin, setCurrentPin] = useState('');
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
@@ -1309,7 +1314,7 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({
             <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
               {pinConfigured
                 ? 'Ubah 4 angka PIN yang digunakan untuk masuk dari tampilan Jam TV.'
-                : 'Belum ada PIN tersimpan. Buat 4 angka PIN baru untuk mengamankan akses masuk.'}
+                : 'Belum ada PIN tersimpan di server. Buat 4 angka PIN baru untuk mengamankan akses masuk.'}
             </p>
           </div>
         </div>
@@ -1343,7 +1348,7 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({
               setCurrentPin('');
               setNewPin('');
               setConfirmPin('');
-              await notifySuccess('PIN Diperbarui', 'PIN 4 angka berhasil disimpan di perangkat ini.');
+              await notifySuccess('PIN Diperbarui', 'PIN 4 angka berhasil disimpan di server dan berlaku di semua perangkat.');
             } finally {
               setSavingPin(false);
             }
