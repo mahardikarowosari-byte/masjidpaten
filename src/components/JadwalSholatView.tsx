@@ -346,7 +346,7 @@ export const JadwalSholatView: React.FC<JadwalSholatViewProps> = ({
       {/* Config Modal */}
       {configOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
-          <div className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6">
+          <div className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-4 sm:p-6">
             <div className="flex items-center justify-between border-b border-stone-200 pb-3.5 mb-5">
               <h3 className="font-display text-xl font-semibold text-stone-900">
                 Pengaturan Koordinat Jadwal Sholat
@@ -372,7 +372,7 @@ export const JadwalSholatView: React.FC<JadwalSholatViewProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-medium text-stone-700 mb-1">Latitude</label>
                   <input
@@ -395,7 +395,7 @@ export const JadwalSholatView: React.FC<JadwalSholatViewProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-medium text-stone-700 mb-1">Metode Hisab</label>
                   <select

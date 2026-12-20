@@ -252,7 +252,7 @@ export const DasborView: React.FC<DasborViewProps> = ({
             <span>Saldo Kas Masjid</span>
             <Wallet className="w-4 h-4 text-[#0F5132]" />
           </div>
-          <div className="text-2xl font-bold text-[#0F5132] mt-2 tabular-nums">
+          <div className="text-xl sm:text-2xl font-bold text-[#0F5132] mt-2 tabular-nums break-words">
             {formatRupiah(financeSummary.kasBalance)}
           </div>
           <div className="text-xs text-stone-500 mt-1">Saldo operasional rutin</div>
@@ -263,7 +263,7 @@ export const DasborView: React.FC<DasborViewProps> = ({
             <span>Total Saldo Gabungan</span>
             <Wallet className="w-4 h-4 text-amber-700" />
           </div>
-          <div className="text-2xl font-bold text-stone-900 mt-2 tabular-nums">
+          <div className="text-xl sm:text-2xl font-bold text-stone-900 mt-2 tabular-nums break-words">
             {formatRupiah(financeSummary.totalBalance)}
           </div>
           <div className="text-xs text-stone-500 mt-1">
@@ -276,7 +276,7 @@ export const DasborView: React.FC<DasborViewProps> = ({
             <span>Jumlah Pengurus</span>
             <Users className="w-4 h-4 text-[#0F5132]" />
           </div>
-          <div className="text-2xl font-bold text-stone-900 mt-2 tabular-nums">
+          <div className="text-xl sm:text-2xl font-bold text-stone-900 mt-2 tabular-nums break-words">
             {boardMembers.length} Orang
           </div>
           <div className="text-xs text-stone-500 mt-1">Takmir Masjid Baitul Mahmud</div>
@@ -287,7 +287,7 @@ export const DasborView: React.FC<DasborViewProps> = ({
             <span>Jadwal Ramadhan</span>
             <MoonStar className="w-4 h-4 text-[#0F5132]" />
           </div>
-          <div className="text-2xl font-bold text-stone-900 mt-2 tabular-nums">
+          <div className="text-xl sm:text-2xl font-bold text-stone-900 mt-2 tabular-nums break-words">
             {ramadhanTakjil.length} Takjil · {ramadhanNgaji.length} Ngaji
           </div>
           <div className="text-xs text-stone-500 mt-1">Tercatat pada Jadwal Masjid</div>
@@ -571,7 +571,7 @@ export const DasborView: React.FC<DasborViewProps> = ({
                 {upcomingFriday.pasaran || getPasaranJawa(upcomingFriday.date)} ·{' '}
                 {formatDateIndo(upcomingFriday.date)}
               </div>
-              <div className="grid grid-cols-3 gap-2.5 mt-3 text-xs">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5 mt-3 text-xs">
                 <div className="bg-[#FAF9F5] border border-stone-200 rounded-lg p-3">
                   <div className="text-stone-500 font-medium">Muadzin</div>
                   <div className="font-semibold text-stone-900 mt-1">{upcomingFriday.muadzin}</div>

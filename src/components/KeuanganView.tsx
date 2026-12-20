@@ -659,7 +659,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
         </div>
 
         {/* Ledger Selector Tabs (including built-in Rekap Keuangan) */}
-        <div className="mt-4 pt-4 border-t border-stone-200 flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="mt-4 pt-4 border-t border-stone-200 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar snap-x">
           {ledgers.map((ledger) => {
             const isSelected = !showRekap && activeLedger?.id === ledger.id;
             return (
@@ -751,7 +751,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
               ? `Total Pemasukan (${activeLedger?.title})`
               : `Pemasukan · ${periodLabel}`}
           </div>
-          <div className="font-mono-tabular text-2xl font-bold text-[#0F5132] mt-1.5">
+          <div className="font-mono-tabular text-xl sm:text-2xl font-bold break-words text-[#0F5132] mt-1.5">
             {formatRupiah(periodMode === 'all' ? totalIncome : filteredTotals.inc)}
           </div>
         </div>
@@ -762,7 +762,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
               ? `Total Pengeluaran (${activeLedger?.title})`
               : `Pengeluaran · ${periodLabel}`}
           </div>
-          <div className="font-mono-tabular text-2xl font-bold text-red-700 mt-1.5">
+          <div className="font-mono-tabular text-xl sm:text-2xl font-bold break-words text-red-700 mt-1.5">
             {formatRupiah(periodMode === 'all' ? totalExpense : filteredTotals.exp)}
           </div>
         </div>
@@ -773,7 +773,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
               ? `Saldo Akhir (${activeLedger?.title})`
               : `Saldo Kumulatif · ${activeLedger?.title}`}
           </div>
-          <div className="font-mono-tabular text-2xl font-bold text-white mt-1.5">
+          <div className="font-mono-tabular text-xl sm:text-2xl font-bold break-words text-white mt-1.5">
             {formatRupiah(finalBalance)}
           </div>
           {periodMode !== 'all' && (
@@ -1169,7 +1169,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
       {/* Modal: Tambah / Edit Transaksi */}
       {txModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-stone-200 rounded-xl max-w-lg w-full p-6">
+          <div className="bg-white border border-stone-200 rounded-xl max-w-lg w-full p-4 sm:p-6">
             <div className="flex items-center justify-between border-b border-stone-200 pb-3.5 mb-5">
               <h3 className="font-display text-xl font-semibold text-stone-900">
                 {editingTx
@@ -1186,7 +1186,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
             </div>
 
             <form onSubmit={handleSaveTx} className="space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setTxForm({ ...txForm, kind: 'income' })}
@@ -1273,7 +1273,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
       {/* Modal: Buat / Ubah Tab Laporan Keuangan */}
       {tabModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-6">
+          <div className="bg-white border border-stone-200 rounded-xl max-w-md w-full p-4 sm:p-6">
             <div className="flex items-center justify-between border-b border-stone-200 pb-3.5 mb-5">
               <h3 className="font-display text-xl font-semibold text-stone-900">
                 {editingLedger ? 'Ubah Tab Laporan Keuangan' : 'Buat Tab Laporan Kegiatan Baru'}
@@ -1341,7 +1341,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
       {/* Modal: Import Excel + Download Template */}
       {importModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-stone-200 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6">
+          <div className="bg-white border border-stone-200 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6">
             <div className="flex items-center justify-between border-b border-stone-200 pb-3.5 mb-5">
               <div>
                 <h3 className="font-display text-xl font-semibold text-stone-900">
@@ -1440,7 +1440,7 @@ export const KeuanganView: React.FC<KeuanganViewProps> = ({
                       {skippedRowsCount > 0 ? `, ${skippedRowsCount} baris dilewati` : ''})
                     </span>
                   </div>
-                  <div className="border border-stone-200 rounded-lg max-h-60 overflow-y-auto">
+                  <div className="border border-stone-200 rounded-lg max-h-60 overflow-auto">
                     <table className="w-full text-xs text-left border-collapse">
                       <thead className="bg-stone-50 border-b border-stone-200 sticky top-0">
                         <tr>

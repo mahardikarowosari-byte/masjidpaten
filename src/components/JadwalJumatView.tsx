@@ -294,7 +294,7 @@ export const JadwalJumatView: React.FC<JadwalJumatViewProps> = ({
       {/* Add/Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-stone-200 rounded-xl max-w-lg w-full p-6">
+          <div className="bg-white border border-stone-200 rounded-xl max-w-lg w-full p-4 sm:p-6">
             <div className="flex items-center justify-between border-b border-stone-200 pb-3.5 mb-5">
               <h3 className="font-display text-xl font-semibold text-stone-900">
                 {editingItem ? "Edit Jadwal Sholat Jum'at" : "Tambah Jadwal Sholat Jum'at"}

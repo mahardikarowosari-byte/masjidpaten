@@ -463,7 +463,7 @@ export const InventarisView: React.FC<InventarisViewProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold text-stone-700 mb-1">Jumlah</label>
                   <input

@@ -420,17 +420,17 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
       >
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="rounded-xl p-1.5 bg-white/90 border border-emerald-300/70 shrink-0 shadow-xs">
-            <MosqueLogo logoDataUrl={profile.logoDataUrl} className="w-12 h-12 sm:w-14 sm:h-14" />
+            <MosqueLogo logoDataUrl={profile.logoDataUrl} className="w-10 h-10 sm:w-14 sm:h-14" />
           </div>
           <div className="min-w-0">
             <h1
-              className="text-xl sm:text-3xl font-extrabold tracking-tight text-[#073B23] truncate"
+              className="text-lg sm:text-3xl font-extrabold tracking-tight text-[#073B23] leading-tight"
               style={hasCustomBg ? { textShadow: '0 1px 10px rgba(255,255,255,0.95), 0 0 3px rgba(255,255,255,0.95)' } : undefined}
             >
               {profile.name}
             </h1>
             <p
-              className="text-xs sm:text-sm font-bold text-stone-900 truncate"
+              className="text-[11px] sm:text-sm font-bold text-stone-900 leading-snug"
               style={hasCustomBg ? { textShadow: '0 1px 8px rgba(255,255,255,0.95), 0 0 2px rgba(255,255,255,0.95)' } : undefined}
             >
               {profile.address}
@@ -442,7 +442,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
           className="text-left sm:text-right shrink-0 sm:pl-6 sm:border-l sm:border-emerald-900/15"
           style={hasCustomBg ? { textShadow: '0 1px 10px rgba(255,255,255,0.95), 0 0 3px rgba(255,255,255,0.95)' } : undefined}
         >
-          <div className="text-xl sm:text-3xl xl:text-[32px] font-extrabold tracking-tight text-[#052E1B] leading-tight whitespace-nowrap">
+          <div className="text-base sm:text-3xl xl:text-[32px] font-extrabold tracking-tight text-[#052E1B] leading-tight">
             {national.fullDate}
           </div>
           <div className="text-sm sm:text-lg font-extrabold text-amber-900 whitespace-nowrap mt-0.5">
@@ -452,10 +452,10 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 flex-1 px-4 sm:px-7 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch min-h-0">
+      <div className="relative z-10 flex-1 px-3 sm:px-7 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch min-h-0">
         {/* Left: Crisp Giant Clock + Next Prayer Countdown */}
         <div
-          className={`lg:col-span-5 flex flex-col justify-center items-center text-center rounded-2xl p-6 sm:p-8 border-2 shadow-lg ${
+          className={`lg:col-span-5 flex flex-col justify-center items-center text-center rounded-2xl p-4 sm:p-8 border-2 shadow-lg ${
             hasCustomBg
               ? 'bg-white/40 border-white/75'
               : 'bg-white/92 border-emerald-600/20'

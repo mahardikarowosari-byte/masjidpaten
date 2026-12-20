@@ -10,9 +10,19 @@
     font-family: var(--font-sans);
   }
 
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   body {
     background-color: #FAF9F5;
     color: #1C1917;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  img, video, canvas, svg {
+    max-width: 100%;
   }
 
   .font-display {
@@ -226,3 +236,31 @@
   animation-play-state: paused;
 }
 
+
+/* Responsive helpers */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 767px) {
+  h1, h2, h3 { overflow-wrap: break-word; }
+  /* Tabel lebar digeser di dalam wadahnya, kolom tidak terjepit */
+  .overflow-x-auto > table { min-width: 640px; }
+  /* Modal muat layar HP: margin aman + bisa digulir */
+  .fixed.inset-0 { padding: 0.75rem; }
+  .fixed.inset-0 > div { max-width: 100%; max-height: calc(100dvh - 1.5rem); }
+  /* Cegah zoom otomatis iOS saat fokus input */
+  input, select, textarea { font-size: 16px; }
+  .swal2-popup.masjid-swal-popup {
+    width: calc(100vw - 1.5rem) !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    padding: 1.25rem 1rem;
+  }
+}
+@media print {
+  .overflow-x-auto > table { min-width: 0 !important; }
+}

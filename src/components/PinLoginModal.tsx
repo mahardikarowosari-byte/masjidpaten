@@ -226,7 +226,7 @@ export const PinLoginModal: React.FC<PinLoginModalProps> = ({ open, onClose, onS
         role="dialog"
         aria-modal="true"
         aria-labelledby="pin-dialog-title"
-        className="w-full max-w-sm rounded-2xl bg-white border border-stone-200 shadow-2xl p-6 relative"
+        className="w-full max-w-sm rounded-2xl bg-white border border-stone-200 shadow-2xl p-4 sm:p-6 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <button

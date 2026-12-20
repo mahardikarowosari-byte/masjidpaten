@@ -69,21 +69,21 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Pojok Kiri: Logo Masjid + Nama Masjid */}
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="shrink-0 rounded-xl p-1 bg-white/95 border border-amber-300/60">
-              <MosqueLogo logoDataUrl={profile.logoDataUrl} className="w-12 h-12 sm:w-14 sm:h-14" />
+              <MosqueLogo logoDataUrl={profile.logoDataUrl} className="w-10 h-10 sm:w-14 sm:h-14" />
             </div>
 
             <div className="min-w-0">
-              <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white truncate">
+              <h1 className="font-display text-lg sm:text-2xl font-bold tracking-tight text-white leading-tight">
                 {profile.name}
               </h1>
-              <p className="text-xs sm:text-sm text-emerald-100/90 mt-0.5 truncate">
+              <p className="text-[11px] sm:text-sm text-emerald-100/90 mt-0.5 leading-snug">
                 {profile.address}
               </p>
             </div>
           </div>
 
           {/* Pojok Kanan: Hari, Tanggal Nasional, Tanggal Hijriyah, Jam Realtime */}
-          <div className="flex items-center md:justify-end gap-4 sm:gap-6 shrink-0 border-t border-white/10 pt-2 md:border-t-0 md:pt-0">
+          <div className="flex items-center justify-between md:justify-end gap-3 sm:gap-6 min-w-0 border-t border-white/10 pt-2 md:border-t-0 md:pt-0">
             <div className="text-left md:text-right">
               <div className="text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
                 {national.fullDate}
@@ -107,10 +107,10 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Navigation Bar (Full Width with Log out button) */}
       <div className="bg-white border-b border-stone-200">
-        <div className="w-full px-3 sm:px-5 lg:px-6 flex items-center gap-3">
+        <div className="w-full px-2 sm:px-5 lg:px-6 flex items-center gap-2 sm:gap-3">
           <nav
             aria-label="Menu Utama"
-            className="flex items-center gap-1.5 overflow-x-auto py-2 no-scrollbar flex-1 min-w-0"
+            className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-2 no-scrollbar flex-1 min-w-0 snap-x"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -120,7 +120,7 @@ export const Header: React.FC<HeaderProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 snap-start cursor-pointer ${
                     isActive
                       ? 'bg-[#0F5132] text-white'
                       : 'text-stone-700 hover:text-[#0F5132] hover:bg-stone-100'
@@ -137,11 +137,11 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               title="Keluar dari website"
             >
               <LogOut className="w-4 h-4 shrink-0" />
-              <span>Keluar</span>
+              <span className="hidden min-[420px]:inline">Keluar</span>
             </button>
           )}
         </div>

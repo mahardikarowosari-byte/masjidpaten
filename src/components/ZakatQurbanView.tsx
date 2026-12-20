@@ -1727,7 +1727,7 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
               </button>
             </div>
             <form onSubmit={(e) => void submitZakat(e)} className="p-5 space-y-4 text-sm">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold text-stone-700 mb-1">Jenis</label>
                   <select
@@ -2063,7 +2063,7 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
               </button>
             </div>
             <form onSubmit={(e) => void submitQurban(e)} className="p-5 space-y-4 text-sm">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold text-stone-700 mb-1">Tahun</label>
                   <input

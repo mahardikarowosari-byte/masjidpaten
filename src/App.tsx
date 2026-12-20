@@ -1030,9 +1030,9 @@ function MainApp() {
 
       <main className="flex-1 w-full px-3 sm:px-5 lg:px-6 py-5 sm:py-6">
         {loadingData ? (
-          <div className="bg-white border border-stone-200 rounded-xl p-10 space-y-4">
-            <div className="h-6 w-64 bg-stone-200 rounded animate-pulse" />
-            <div className="h-4 w-96 bg-stone-100 rounded animate-pulse" />
+          <div className="bg-white border border-stone-200 rounded-xl p-5 sm:p-10 space-y-4 overflow-hidden">
+            <div className="h-6 w-48 max-w-full bg-stone-200 rounded animate-pulse" />
+            <div className="h-4 w-72 max-w-full bg-stone-100 rounded animate-pulse" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
               <div className="h-28 bg-stone-100 rounded-xl animate-pulse" />
               <div className="h-28 bg-stone-100 rounded-xl animate-pulse" />
@@ -1161,7 +1161,7 @@ function MainApp() {
       </main>
 
       {(reminderState.phase === 'playing' || reminderState.phase === 'paused') && (
-        <div className="no-print fixed bottom-5 left-5 z-40 max-w-sm rounded-xl shadow-xl border px-4 py-3 flex items-center gap-3 bg-white border-emerald-300">
+        <div className="no-print fixed bottom-4 left-3 right-3 sm:right-auto sm:bottom-5 sm:left-5 z-40 sm:max-w-sm rounded-xl shadow-xl border px-4 py-3 flex items-center gap-3 bg-white border-emerald-300">
           {reminderState.phase === 'playing' ? (
             <>
               <BellRing className="w-5 h-5 text-[#0F5132] shrink-0 animate-pulse" />
@@ -1214,7 +1214,7 @@ function MainApp() {
       )}
 
       <footer className="no-print bg-white border-t border-stone-200 mt-8">
-        <div className="w-full px-3 sm:px-5 lg:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+        <div className="w-full px-3 sm:px-5 lg:px-6 py-4 flex flex-col sm:flex-row items-center text-center sm:text-left justify-between gap-2 text-xs text-stone-500">
           <div>
             <span className="font-semibold text-stone-800">{profile.name}</span> · {profile.address}
           </div>

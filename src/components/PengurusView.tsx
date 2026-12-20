@@ -351,7 +351,7 @@ export const PengurusView: React.FC<PengurusViewProps> = ({
       {/* Add/Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
-          <div className="bg-white border border-stone-200 rounded-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6">
+          <div className="bg-white border border-stone-200 rounded-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6">
             <div className="flex items-center justify-between border-b border-stone-200 pb-3.5 mb-5">
               <h3 className="font-display text-xl font-semibold text-stone-900">
                 {editingMember ? 'Edit Data Pengurus' : 'Tambah Pengurus Baru'}
