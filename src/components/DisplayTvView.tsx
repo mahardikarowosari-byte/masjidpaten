@@ -257,8 +257,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
       totalAll += bal;
       return { id: l.id, title: l.title, balance: bal };
     });
-    const kasRow = rows.find((r) => r.id === 'kas-masjid') ?? rows[0];
-    return { kasBalance: kasRow?.balance ?? 0, totalAll, rows };
+    return { kasBalance: totalAll, totalAll, rows };
   }, [ledgers, transactionsByLedger]);
 
   const upcomingAgenda = useMemo(() => {

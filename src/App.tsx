@@ -799,8 +799,7 @@ function MainApp() {
   };
 
   const kasSaldo = useMemo(() => {
-    const kasTxs = transactionsByLedger['kas-masjid'] ?? [];
-    return kasTxs.reduce((acc, t) => acc + (Number(t.income) || 0) - (Number(t.expense) || 0), 0);
+    return Object.values(transactionsByLedger).flat().reduce((acc, t) => acc + (Number(t.income) || 0) - (Number(t.expense) || 0), 0);
   }, [transactionsByLedger]);
 
   const handleBackupJson = async () => {

@@ -14,6 +14,7 @@ import type {
   ZakatRecipient,
   ZakatRecord,
 } from '../types/mosque';
+import { REKAP_LENGKAP_TRANSACTIONS } from './rekapLengkapData';
 
 export const DEFAULT_MOSQUE_PROFILE: MosqueProfile = {
   name: 'MASJID BAITUL MAHMUD',
@@ -152,24 +153,15 @@ export const DEFAULT_BOARD_MEMBERS: BoardMember[] = [
 ];
 
 export const DEFAULT_FINANCE_LEDGERS: FinanceLedger[] = [
-  {
-    id: 'kas-masjid',
-    title: 'Kas Masjid',
-    description: 'Rekap Lengkap Keuangan Masjid Baitul Mahmud per 19 Desember 2026.',
-    isDefault: true,
-    orderIndex: 1,
-  },
+  { id: 'pemasukan-utama', title: 'Pemasukan Utama', description: 'Laporan Masjid 1 + 2, 415 entri (2 Juni 2018 - 18 Desember 2026).', isDefault: true, orderIndex: 1 },
+  { id: 'donatur-granit', title: 'Donatur Granit RT 1-4', description: 'Donatur granit RT 1 sampai RT 4, 44 entri.', isDefault: false, orderIndex: 2 },
+  { id: 'putra', title: 'Putra RT 1-4', description: 'Jamaah Putra RT 1 sampai RT 4, 147 entri.', isDefault: false, orderIndex: 3 },
+  { id: 'putri', title: 'Putri RT 1-4', description: 'Jamaah Putri RT 1 sampai RT 4, 164 entri.', isDefault: false, orderIndex: 4 },
+  { id: 'pengeluaran', title: 'Pengeluaran', description: 'Pengeluaran pembangunan, 324 entri termasuk titip bayar cat Rp10.000.000.', isDefault: false, orderIndex: 5 },
 ];
 
-export const DEFAULT_FINANCE_TRANSACTIONS: Record<string, FinanceTransaction[]> = {
-  'kas-masjid': [
-    { id: 'rekap-1', ledgerId: 'kas-masjid', date: '2026-12-19', description: 'Pemasukan utama (Laporan Masjid 1 + 2)', income: 1757867500, expense: 0 },
-    { id: 'rekap-2', ledgerId: 'kas-masjid', date: '2026-12-19', description: 'Donatur Granit RT 1-4', income: 60800000, expense: 0 },
-    { id: 'rekap-3', ledgerId: 'kas-masjid', date: '2026-12-19', description: 'Putra RT 1-4', income: 36764000, expense: 0 },
-    { id: 'rekap-4', ledgerId: 'kas-masjid', date: '2026-12-19', description: 'Putri RT 1-4', income: 45082500, expense: 0 },
-    { id: 'rekap-5', ledgerId: 'kas-masjid', date: '2026-12-19', description: 'Pengeluaran (324 entri, termasuk titip bayar cat Rp10.000.000)', income: 0, expense: 1876627000 },
-  ],
-};
+export const DEFAULT_FINANCE_TRANSACTIONS: Record<string, FinanceTransaction[]> =
+  REKAP_LENGKAP_TRANSACTIONS;
 
 export const DEFAULT_FRIDAY_SCHEDULES: FridaySchedule[] = [
   {

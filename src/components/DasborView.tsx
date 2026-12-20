@@ -126,13 +126,12 @@ export const DasborView: React.FC<DasborViewProps> = ({
         balance: income - expense,
       };
     });
-    const kasRow = rows.find((r) => r.id === 'kas-masjid') ?? rows[0];
     return {
       rows,
       totalIn,
       totalOut,
       totalBalance: totalIn - totalOut,
-      kasBalance: kasRow?.balance ?? 0,
+      kasBalance: totalIn - totalOut,
     };
   }, [ledgers, transactionsByLedger]);
 
