@@ -276,7 +276,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
   const hasCustomBg = Boolean(profile.tvBgPhotoDataUrl);
 
   return (
-    <div className="fixed inset-0 z-50 bg-gradient-to-br from-[#ECFDF5] via-[#F7FBF8] to-[#FEF9E7] text-stone-950 flex flex-col overflow-y-auto lg:overflow-hidden">
+    <div className="display-tv-root fixed inset-0 z-50 bg-gradient-to-br from-[#ECFDF5] via-[#F7FBF8] to-[#FEF9E7] text-stone-950 flex flex-col overflow-y-auto lg:overflow-hidden">
       {/* Sharp, unblurred Background Photo Layer auto-fitted to full screen */}
       {hasCustomBg && (
         <img
@@ -452,10 +452,10 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 flex-1 px-3 sm:px-7 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch min-h-0">
+      <div className="relative z-10 flex-none lg:flex-1 px-3 sm:px-7 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start lg:items-stretch lg:min-h-0">
         {/* Left: Crisp Giant Clock + Next Prayer Countdown */}
         <div
-          className={`lg:col-span-5 flex flex-col justify-center items-center text-center rounded-2xl p-4 sm:p-8 border-2 shadow-lg ${
+          className={`lg:col-span-5 flex flex-col justify-start lg:justify-center items-center text-center rounded-2xl p-4 sm:p-8 border-2 shadow-lg ${
             hasCustomBg
               ? 'bg-white/40 border-white/75'
               : 'bg-white/92 border-emerald-600/20'
@@ -557,7 +557,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
         </div>
 
         {/* Right: Transparent Info Panels (Rotating Schedule + Finance + Agenda) */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 content-stretch">
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start lg:content-stretch">
           {/* Rotating Card: Sholat Jum'at / Program Ramadhan / Sholat Hari Raya */}
           <div
             className={`rounded-2xl p-5 flex flex-col justify-between border shadow-md ${
@@ -851,9 +851,9 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
             return (
               <div
                 key={slot.key}
-                className={`rounded-xl px-3 py-3 text-center border-2 transition-all shadow-md ${
+                className={`rounded-xl px-3 py-3 text-center border-2 transition-all shadow-md last:col-span-2 sm:last:col-span-1 ${
                   isNext
-                    ? 'bg-[#0F5132]/90 text-white border-amber-300 scale-[1.03]'
+                    ? 'bg-[#0F5132]/90 text-white border-amber-300 lg:scale-[1.03]'
                     : hasCustomBg
                       ? 'bg-white/55 text-stone-950 border-white/80'
                       : 'bg-white/95 text-stone-900 border-emerald-600/20'
@@ -906,7 +906,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
       {/* Fullscreen Mode Layar Adzan & Hitung Mundur Iqomah */}
       {reminderState?.tvAlert && reminderState.tvAlert.stage !== 'none' && (
         <div
-          className={`fixed inset-0 z-30 flex flex-col justify-between p-6 sm:p-10 transition-colors ${
+          className={`tv-alert fixed inset-0 z-30 flex flex-col justify-between p-6 sm:p-10 transition-colors ${
             reminderState.tvAlert.stage === 'adzan'
               ? 'bg-gradient-to-br from-[#073B23] via-[#0F5132] to-[#052E1B] text-white'
               : reminderState.tvAlert.stage === 'iqomah'

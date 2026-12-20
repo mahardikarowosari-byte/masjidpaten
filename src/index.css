@@ -253,6 +253,10 @@
   /* Modal muat layar HP: margin aman + bisa digulir */
   .fixed.inset-0 { padding: 0.75rem; }
   .fixed.inset-0 > div { max-width: 100%; max-height: calc(100dvh - 1.5rem); }
+  /* Layar TV/landing bukan modal: panel mengalir vertikal mengikuti isi, tanpa batas tinggi */
+  .display-tv-root.fixed.inset-0 { padding: 0; }
+  .display-tv-root.fixed.inset-0 > div { max-height: none; }
+  .display-tv-root .tv-alert.fixed.inset-0 { padding: 1.5rem; }
   /* Cegah zoom otomatis iOS saat fokus input */
   input, select, textarea { font-size: 16px; }
   .swal2-popup.masjid-swal-popup {
