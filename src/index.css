@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/*
+ * HP/tablet landscape = tampilan laptop/desktop.
+ * Breakpoint md/lg/xl tidak hanya aktif dari lebar layar, tetapi juga saat
+ * perangkat diputar landscape (lebar >= 640px, setara HP landscape).
+ * Portrait HP (< 640px) tidak terpengaruh dan tetap tampilan mobile.
+ * xl landscape mulai 800px agar grid terlebar (KPI 4 kolom, Dasbor 12 kolom)
+ * tidak terlalu sempit di HP landscape kecil.
+ */
+@custom-variant md (@media (min-width: 768px) or ((orientation: landscape) and (min-width: 640px)));
+@custom-variant lg (@media (min-width: 1024px) or ((orientation: landscape) and (min-width: 640px)));
+@custom-variant xl (@media (min-width: 1280px) or ((orientation: landscape) and (min-width: 800px)));
+
 @layer base {
   :root {
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -267,4 +279,24 @@
 }
 @media print {
   .overflow-x-auto > table { min-width: 0 !important; }
+}
+
+/*
+ * Landscape dengan tinggi pendek (HP diputar): layout desktop tetap dipakai,
+ * tetapi halaman/panel boleh digulir vertikal agar tidak terpotong/menumpuk.
+ */
+@media (orientation: landscape) and (max-height: 540px) {
+  /* Header tidak menempel agar ruang vertikal untuk isi lebih lega */
+  header.no-print { position: static; }
+  /* Layar TV: panel berdampingan seperti desktop, tetapi bisa digulir */
+  .display-tv-root { overflow-y: auto !important; }
+  .display-tv-root .tv-main {
+    flex: none !important;
+    min-height: auto !important;
+    align-items: start !important;
+  }
+  .display-tv-root .tv-clock { font-size: 3.25rem !important; }
+  /* Modal ukuran desktop, tinggi mengikuti layar pendek dan bisa digulir */
+  .fixed.inset-0:not(.display-tv-root) { padding: 0.5rem; }
+  .fixed.inset-0:not(.display-tv-root) > div { max-height: calc(100dvh - 1rem); }
 }

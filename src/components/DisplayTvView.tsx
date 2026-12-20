@@ -452,7 +452,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 flex-none lg:flex-1 px-3 sm:px-7 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start lg:items-stretch lg:min-h-0">
+      <div className="tv-main relative z-10 flex-none lg:flex-1 px-3 sm:px-7 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start lg:items-stretch lg:min-h-0">
         {/* Left: Crisp Giant Clock + Next Prayer Countdown */}
         <div
           className={`lg:col-span-5 flex flex-col justify-start lg:justify-center items-center text-center rounded-2xl p-4 sm:p-8 border-2 shadow-lg ${
@@ -468,7 +468,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
             بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
           </p>
           <div
-            className="text-5xl sm:text-7xl xl:text-8xl font-extrabold tracking-tight tabular-nums text-[#052E1B] leading-none"
+            className="tv-clock text-5xl sm:text-7xl xl:text-8xl font-extrabold tracking-tight tabular-nums text-[#052E1B] leading-none"
             style={hasCustomBg ? { textShadow: '0 2px 14px rgba(255,255,255,0.98), 0 0 4px rgba(255,255,255,0.98)' } : undefined}
           >
             {national.timeStr}
