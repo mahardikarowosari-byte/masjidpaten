@@ -199,8 +199,18 @@ app.put('/api/state', (req, res) => {
 app.use('/api', (req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan.' }));
 
 const distDir = path.join(__dirname, 'dist');
-app.use(express.static(distDir));
+// index.html tidak boleh tersimpan di cache: sesudah deploy, halaman lama
+// yang menunjuk bundle lama adalah penyebab tampilan kosong. Aset ber-hash
+// tetap boleh di-cache lama.
+app.use(express.static(distDir, {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('index.html')) {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+  },
+}));
 app.get('*', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(distDir, 'index.html'));
 });
 

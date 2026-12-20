@@ -23,7 +23,37 @@
     />
   </head>
   <body class="bg-[#FAF9F5] text-stone-900 antialiased selection:bg-emerald-900 selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:system-ui,sans-serif;color:#44403c;text-align:center;padding:24px">
+        <div style="font-size:20px;font-weight:700;color:#064e3b">Masjid Baitul Mahmud</div>
+        <div id="muat-status">Memuat website…</div>
+      </div>
+    </div>
+    <script>
+      // Penjaga anti-halaman-kosong: bila bundle aplikasi gagal dimuat
+      // (mis. cache lama sesudah deploy), muat ulang sekali otomatis.
+      (function () {
+        var KEY = 'masjidpaten-reload-otomatis';
+        function cobaMuatUlang() {
+          try {
+            if (sessionStorage.getItem(KEY)) return false;
+            sessionStorage.setItem(KEY, '1');
+          } catch (e) { return false; }
+          location.reload();
+          return true;
+        }
+        window.addEventListener('error', function (ev) {
+          if (ev && ev.target && ev.target.tagName === 'SCRIPT') cobaMuatUlang();
+        }, true);
+        setTimeout(function () {
+          var status = document.getElementById('muat-status');
+          if (!status) return; // aplikasi sudah tampil
+          if (!cobaMuatUlang()) {
+            status.innerHTML = 'Website belum tampil. <a href="" onclick="location.reload();return false" style="color:#065f46;font-weight:600">Ketuk untuk memuat ulang</a>';
+          }
+        }, 10000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
