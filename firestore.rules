@@ -1,0 +1,683 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'pemudapaten051@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidMosqueProfile(data) {
+      return data.keys().hasAll(['name', 'address', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'address', 'logoDataUrl', 'heroPhotoDataUrl', 'tvBgPhotoDataUrl', 'foundedYear', 'landArea',
+          'buildingArea', 'capacity', 'phone', 'email', 'history',
+          'vision', 'mission', 'facilities',
+          'runningTextEnabled', 'runningText', 'runningTextColor', 'runningTextBgColor', 'runningTextSpeed',
+          'zakatFitrahRiceManual', 'zakatFitrahAmountManual', 'zakatMalAmountManual',
+          'fidyahRiceManual', 'fidyahAmountManual',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 150
+        && data.address is string && data.address.size() >= 5 && data.address.size() <= 300
+        && (!('logoDataUrl' in data) || (data.logoDataUrl is string && data.logoDataUrl.size() <= 300000))
+        && (!('heroPhotoDataUrl' in data) || (data.heroPhotoDataUrl is string && data.heroPhotoDataUrl.size() <= 350000))
+        && (!('tvBgPhotoDataUrl' in data) || (data.tvBgPhotoDataUrl is string && data.tvBgPhotoDataUrl.size() <= 350000))
+        && (!('foundedYear' in data) || (data.foundedYear is string && data.foundedYear.size() <= 20))
+        && (!('landArea' in data) || (data.landArea is string && data.landArea.size() <= 80))
+        && (!('buildingArea' in data) || (data.buildingArea is string && data.buildingArea.size() <= 80))
+        && (!('capacity' in data) || (data.capacity is string && data.capacity.size() <= 80))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && (!('history' in data) || (data.history is string && data.history.size() <= 3000))
+        && (!('vision' in data) || (data.vision is string && data.vision.size() <= 1000))
+        && (!('mission' in data) || (data.mission is string && data.mission.size() <= 2000))
+        && (!('facilities' in data) || (data.facilities is string && data.facilities.size() <= 1500))
+        && (!('runningTextEnabled' in data) || data.runningTextEnabled is bool)
+        && (!('runningText' in data) || (data.runningText is string && data.runningText.size() <= 500))
+        && (!('runningTextColor' in data) || (data.runningTextColor is string && data.runningTextColor.size() <= 20))
+        && (!('runningTextBgColor' in data) || (data.runningTextBgColor is string && data.runningTextBgColor.size() <= 20))
+        && (!('runningTextSpeed' in data) || (data.runningTextSpeed is number && data.runningTextSpeed >= 8 && data.runningTextSpeed <= 120))
+        && (!('zakatFitrahRiceManual' in data) || (data.zakatFitrahRiceManual is number && data.zakatFitrahRiceManual >= 0 && data.zakatFitrahRiceManual <= 1000000))
+        && (!('zakatFitrahAmountManual' in data) || (data.zakatFitrahAmountManual is number && data.zakatFitrahAmountManual >= 0 && data.zakatFitrahAmountManual <= 100000000000))
+        && (!('zakatMalAmountManual' in data) || (data.zakatMalAmountManual is number && data.zakatMalAmountManual >= 0 && data.zakatMalAmountManual <= 100000000000))
+        && (!('fidyahRiceManual' in data) || (data.fidyahRiceManual is number && data.fidyahRiceManual >= 0 && data.fidyahRiceManual <= 1000000))
+        && (!('fidyahAmountManual' in data) || (data.fidyahAmountManual is number && data.fidyahAmountManual >= 0 && data.fidyahAmountManual <= 100000000000))
+        && (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 128))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBoardMember(data) {
+      return data.keys().hasAll(['name', 'roleTitle', 'tier', 'section', 'orderIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'roleTitle', 'tier', 'section', 'parentMemberId',
+          'period', 'duty', 'orderIndex', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.roleTitle is string && data.roleTitle.size() >= 2 && data.roleTitle.size() <= 120
+        && data.tier is number && data.tier >= 1 && data.tier <= 6
+        && data.section is string && data.section.size() >= 1 && data.section.size() <= 100
+        && (!('parentMemberId' in data) || (data.parentMemberId is string && data.parentMemberId.size() <= 128))
+        && (!('period' in data) || (data.period is string && data.period.size() <= 60))
+        && (!('duty' in data) || (data.duty is string && data.duty.size() <= 300))
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBoardContact(data) {
+      return data.keys().hasAll(['memberId', 'phone', 'updatedAt'])
+        && data.keys().hasOnly(['memberId', 'phone', 'updatedAt'])
+        && data.memberId is string && isValidId(data.memberId)
+        && data.phone is string && data.phone.size() <= 40
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFinanceLedger(data) {
+      return data.keys().hasAll(['title', 'isDefault', 'orderIndex', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'description', 'isDefault', 'orderIndex',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && (!('description' in data) || (data.description is string && data.description.size() <= 300))
+        && data.isDefault is bool
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFinanceTransaction(data, ledgerId) {
+      return data.keys().hasAll(['ledgerId', 'date', 'description', 'income', 'expense', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ledgerId', 'date', 'description', 'income', 'expense',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.ledgerId is string && data.ledgerId == ledgerId
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && data.income is number && data.income >= 0
+        && data.expense is number && data.expense >= 0
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFridaySchedule(data) {
+      return data.keys().hasAll(['date', 'imam', 'khatib', 'muadzin', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'date', 'pasaran', 'imam', 'khatib', 'muadzin',
+          'khutbahTheme', 'createdAt', 'updatedAt'
+        ])
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && (!('pasaran' in data) || (data.pasaran is string && data.pasaran.size() <= 40))
+        && data.imam is string && data.imam.size() >= 2 && data.imam.size() <= 120
+        && data.khatib is string && data.khatib.size() >= 2 && data.khatib.size() <= 120
+        && data.muadzin is string && data.muadzin.size() >= 2 && data.muadzin.size() <= 120
+        && (!('khutbahTheme' in data) || (data.khutbahTheme is string && data.khutbahTheme.size() <= 200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEidSchedule(data) {
+      return data.keys().hasAll(['holidayType', 'hijriYear', 'date', 'time', 'imam', 'khatib', 'bilal', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'holidayType', 'hijriYear', 'date', 'time', 'location',
+          'imam', 'khatib', 'bilal', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.holidayType is string && data.holidayType in ['Idul Fitri', 'Idul Adha']
+        && data.hijriYear is string && data.hijriYear.size() >= 2 && data.hijriYear.size() <= 30
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.time is string && data.time.size() >= 2 && data.time.size() <= 20
+        && (!('location' in data) || (data.location is string && data.location.size() <= 200))
+        && data.imam is string && data.imam.size() >= 2 && data.imam.size() <= 120
+        && data.khatib is string && data.khatib.size() >= 2 && data.khatib.size() <= 120
+        && data.bilal is string && data.bilal.size() >= 2 && data.bilal.size() <= 120
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrayerConfig(data) {
+      return data.keys().hasAll(['locationName', 'latitude', 'longitude', 'timezoneOffset', 'ihtiyatMinutes', 'method', 'updatedAt'])
+        && data.keys().hasOnly([
+          'locationName', 'latitude', 'longitude', 'timezoneOffset',
+          'ihtiyatMinutes', 'method',
+          'reminderEnabled', 'reminderMinutesBefore', 'reminderPauseMinutesBefore',
+          'reminderPrayers', 'reminderAudioName', 'reminderAudioNames', 'reminderAudioUrls',
+          'reminderVolume', 'reminderLoop',
+          'adzanDisplayMinutes', 'iqomahEnabled', 'iqomahWaitMinutes', 'iqomahReminderText',
+          'updatedAt'
+        ])
+        && data.locationName is string && data.locationName.size() >= 2 && data.locationName.size() <= 150
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.timezoneOffset is number && data.timezoneOffset >= -12 && data.timezoneOffset <= 14
+        && data.ihtiyatMinutes is number && data.ihtiyatMinutes >= -15 && data.ihtiyatMinutes <= 15
+        && data.method is string && data.method.size() >= 2 && data.method.size() <= 60
+        && (!('reminderEnabled' in data) || data.reminderEnabled is bool)
+        && (!('reminderMinutesBefore' in data) || (data.reminderMinutesBefore is number && data.reminderMinutesBefore >= 1 && data.reminderMinutesBefore <= 30))
+        && (!('reminderPauseMinutesBefore' in data) || (data.reminderPauseMinutesBefore is number && data.reminderPauseMinutesBefore >= 0 && data.reminderPauseMinutesBefore <= 15))
+        && (!('reminderPrayers' in data) || (data.reminderPrayers is list && data.reminderPrayers.size() <= 6 && data.reminderPrayers.hasOnly(['imsak', 'subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'])))
+        && (!('reminderAudioName' in data) || (data.reminderAudioName is string && data.reminderAudioName.size() <= 150))
+        && (!('reminderAudioNames' in data) || (
+          data.reminderAudioNames is map
+          && data.reminderAudioNames.keys().hasOnly(['imsak', 'subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'])
+          && (!('imsak' in data.reminderAudioNames) || (data.reminderAudioNames.imsak is string && data.reminderAudioNames.imsak.size() <= 150))
+          && (!('subuh' in data.reminderAudioNames) || (data.reminderAudioNames.subuh is string && data.reminderAudioNames.subuh.size() <= 150))
+          && (!('dzuhur' in data.reminderAudioNames) || (data.reminderAudioNames.dzuhur is string && data.reminderAudioNames.dzuhur.size() <= 150))
+          && (!('ashar' in data.reminderAudioNames) || (data.reminderAudioNames.ashar is string && data.reminderAudioNames.ashar.size() <= 150))
+          && (!('maghrib' in data.reminderAudioNames) || (data.reminderAudioNames.maghrib is string && data.reminderAudioNames.maghrib.size() <= 150))
+          && (!('isya' in data.reminderAudioNames) || (data.reminderAudioNames.isya is string && data.reminderAudioNames.isya.size() <= 150))
+        ))
+        && (!('reminderAudioUrls' in data) || (
+          data.reminderAudioUrls is map
+          && data.reminderAudioUrls.keys().hasOnly(['imsak', 'subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'])
+          && (!('imsak' in data.reminderAudioUrls) || (data.reminderAudioUrls.imsak is string && data.reminderAudioUrls.imsak.size() <= 500))
+          && (!('subuh' in data.reminderAudioUrls) || (data.reminderAudioUrls.subuh is string && data.reminderAudioUrls.subuh.size() <= 500))
+          && (!('dzuhur' in data.reminderAudioUrls) || (data.reminderAudioUrls.dzuhur is string && data.reminderAudioUrls.dzuhur.size() <= 500))
+          && (!('ashar' in data.reminderAudioUrls) || (data.reminderAudioUrls.ashar is string && data.reminderAudioUrls.ashar.size() <= 500))
+          && (!('maghrib' in data.reminderAudioUrls) || (data.reminderAudioUrls.maghrib is string && data.reminderAudioUrls.maghrib.size() <= 500))
+          && (!('isya' in data.reminderAudioUrls) || (data.reminderAudioUrls.isya is string && data.reminderAudioUrls.isya.size() <= 500))
+        ))
+        && (!('reminderVolume' in data) || (data.reminderVolume is number && data.reminderVolume >= 0 && data.reminderVolume <= 100))
+        && (!('reminderLoop' in data) || data.reminderLoop is bool)
+        && (!('adzanDisplayMinutes' in data) || (data.adzanDisplayMinutes is number && data.adzanDisplayMinutes >= 1 && data.adzanDisplayMinutes <= 10))
+        && (!('iqomahEnabled' in data) || data.iqomahEnabled is bool)
+        && (!('iqomahWaitMinutes' in data) || (
+          data.iqomahWaitMinutes is map
+          && data.iqomahWaitMinutes.keys().hasOnly(['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'])
+          && (!('subuh' in data.iqomahWaitMinutes) || (data.iqomahWaitMinutes.subuh is number && data.iqomahWaitMinutes.subuh >= 1 && data.iqomahWaitMinutes.subuh <= 30))
+          && (!('dzuhur' in data.iqomahWaitMinutes) || (data.iqomahWaitMinutes.dzuhur is number && data.iqomahWaitMinutes.dzuhur >= 1 && data.iqomahWaitMinutes.dzuhur <= 30))
+          && (!('ashar' in data.iqomahWaitMinutes) || (data.iqomahWaitMinutes.ashar is number && data.iqomahWaitMinutes.ashar >= 1 && data.iqomahWaitMinutes.ashar <= 30))
+          && (!('maghrib' in data.iqomahWaitMinutes) || (data.iqomahWaitMinutes.maghrib is number && data.iqomahWaitMinutes.maghrib >= 1 && data.iqomahWaitMinutes.maghrib <= 30))
+          && (!('isya' in data.iqomahWaitMinutes) || (data.iqomahWaitMinutes.isya is number && data.iqomahWaitMinutes.isya >= 1 && data.iqomahWaitMinutes.isya <= 30))
+        ))
+        && (!('iqomahReminderText' in data) || (data.iqomahReminderText is string && data.iqomahReminderText.size() <= 250))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'name', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'name', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.role is string && data.role in ['admin', 'bendahara', 'sekretaris']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRamadhanTakjil(data) {
+      return data.keys().hasAll(['ramadhanDay', 'date', 'donorName', 'orderIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ramadhanDay', 'date', 'donorName',
+          'warga1', 'warga2', 'warga3', 'warga4', 'warga5',
+          'menu', 'portions', 'notes', 'orderIndex', 'createdAt', 'updatedAt'
+        ])
+        && data.ramadhanDay is number && data.ramadhanDay >= 1 && data.ramadhanDay <= 30
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.donorName is string && data.donorName.size() >= 2 && data.donorName.size() <= 150
+        && (!('warga1' in data) || (data.warga1 is string && data.warga1.size() <= 120))
+        && (!('warga2' in data) || (data.warga2 is string && data.warga2.size() <= 120))
+        && (!('warga3' in data) || (data.warga3 is string && data.warga3.size() <= 120))
+        && (!('warga4' in data) || (data.warga4 is string && data.warga4.size() <= 120))
+        && (!('warga5' in data) || (data.warga5 is string && data.warga5.size() <= 120))
+        && (!('menu' in data) || (data.menu is string && data.menu.size() <= 200))
+        && (!('portions' in data) || (data.portions is string && data.portions.size() <= 60))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRamadhanNgaji(data) {
+      return data.keys().hasAll(['ramadhanDay', 'date', 'activityType', 'leaderName', 'orderIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ramadhanDay', 'date', 'activityType', 'time', 'leaderName', 'topic', 'notes', 'orderIndex', 'createdAt', 'updatedAt'
+        ])
+        && data.ramadhanDay is number && data.ramadhanDay >= 1 && data.ramadhanDay <= 30
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.activityType is string && data.activityType.size() >= 2 && data.activityType.size() <= 100
+        && (!('time' in data) || (data.time is string && data.time.size() <= 40))
+        && data.leaderName is string && data.leaderName.size() >= 2 && data.leaderName.size() <= 150
+        && (!('topic' in data) || (data.topic is string && data.topic.size() <= 200))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll(['name', 'category', 'quantity', 'unit', 'condition', 'orderIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'category', 'quantity', 'unit', 'condition',
+          'acquiredYear', 'location', 'estimatedValue', 'notes', 'orderIndex',
+          'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 150
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.quantity is number && data.quantity >= 0 && data.quantity <= 100000
+        && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40
+        && data.condition is string && data.condition in ['Baik', 'Perlu Perbaikan', 'Rusak']
+        && (!('acquiredYear' in data) || (data.acquiredYear is string && data.acquiredYear.size() <= 20))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 120))
+        && (!('estimatedValue' in data) || (data.estimatedValue is number && data.estimatedValue >= 0))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidZakatRecord(data) {
+      return data.keys().hasAll(['recordType', 'year', 'date', 'donorName', 'soulCount', 'riceKg', 'amount', 'status', 'orderIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'recordType', 'year', 'date', 'donorName', 'soulCount', 'riceKg',
+          'amount', 'status', 'notes', 'orderIndex', 'createdAt', 'updatedAt'
+        ])
+        && data.recordType is string && data.recordType in ['Fitrah', 'Mal', 'Fidyah', 'Infaq Zakat']
+        && data.year is string && data.year.size() >= 2 && data.year.size() <= 20
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.donorName is string && data.donorName.size() >= 2 && data.donorName.size() <= 150
+        && data.soulCount is number && data.soulCount >= 0 && data.soulCount <= 1000
+        && data.riceKg is number && data.riceKg >= 0 && data.riceKg <= 100000
+        && data.amount is number && data.amount >= 0
+        && data.status is string && data.status in ['Diterima', 'Tersalurkan']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidZakatRecipient(data) {
+      return data.keys().hasAll(['year', 'name', 'category', 'shareWeight', 'status', 'orderIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'year', 'programType', 'name', 'category', 'shareWeight', 'status', 'notes', 'orderIndex', 'createdAt', 'updatedAt'
+        ])
+        && data.year is string && data.year.size() >= 2 && data.year.size() <= 20
+        && (!('programType' in data) || (data.programType is string && data.programType in ['Fitrah', 'Mal', 'Fidyah']))
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 150
+        && data.category is string && data.category in [
+          'Fakir', 'Miskin', 'Amil', 'Muallaf', 'Riqab', 'Gharim', 'Fisabilillah', 'Ibnu Sabil'
+        ]
+        && data.shareWeight is number && data.shareWeight >= 0.5 && data.shareWeight <= 100
+        && data.status is string && data.status in ['Terdaftar', 'Diterima']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQurbanRecord(data) {
+      return data.keys().hasAll(['year', 'animalType', 'groupLabel', 'shohibulNames', 'estimatedWeightKg', 'portions', 'status', 'orderIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'year', 'animalType', 'groupLabel', 'shohibulNames', 'estimatedWeightKg',
+          'portions', 'status', 'notes', 'orderIndex', 'createdAt', 'updatedAt'
+        ])
+        && data.year is string && data.year.size() >= 2 && data.year.size() <= 20
+        && data.animalType is string && data.animalType in ['Sapi', 'Kerbau', 'Kambing', 'Domba']
+        && data.groupLabel is string && data.groupLabel.size() >= 1 && data.groupLabel.size() <= 80
+        && data.shohibulNames is string && data.shohibulNames.size() >= 2 && data.shohibulNames.size() <= 400
+        && data.estimatedWeightKg is number && data.estimatedWeightKg >= 0 && data.estimatedWeightKg <= 10000
+        && data.portions is number && data.portions >= 0 && data.portions <= 10000
+        && data.status is string && data.status in ['Terdaftar', 'Disembelih', 'Terbagikan']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgendaEvent(data) {
+      return data.keys().hasAll(['title', 'category', 'date', 'time', 'location', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'category', 'date', 'time', 'location',
+          'pic', 'status', 'description', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 150
+        && data.category is string && data.category in [
+          'Pengajian Rutin', 'TPA / Pendidikan', 'Kerja Bakti',
+          'Santunan Sosial', 'Rapat Takmir', 'Hari Besar Islam', 'Lainnya'
+        ]
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.time is string && data.time.size() >= 2 && data.time.size() <= 40
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 150
+        && (!('pic' in data) || (data.pic is string && data.pic.size() <= 120))
+        && data.status is string && data.status in ['Mendatang', 'Berlangsung', 'Selesai']
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Mosque Profile (Public read for jamaah, Admin write)
+    match /mosque_profile/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(docId)
+        && isValidMosqueProfile(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(docId)
+        && isValidMosqueProfile(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'address', 'logoDataUrl', 'heroPhotoDataUrl', 'tvBgPhotoDataUrl', 'foundedYear', 'landArea',
+          'buildingArea', 'capacity', 'phone', 'email', 'history',
+          'vision', 'mission', 'facilities',
+          'runningTextEnabled', 'runningText', 'runningTextColor', 'runningTextBgColor', 'runningTextSpeed',
+          'zakatFitrahRiceManual', 'zakatFitrahAmountManual', 'zakatMalAmountManual',
+          'fidyahRiceManual', 'fidyahAmountManual',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 2. Board Members (Public read without PII, Admin write)
+    match /board_members/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if resource.data.orderIndex >= 0;
+      allow create: if isAdmin() && isValidId(memberId)
+        && isValidBoardMember(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(memberId)
+        && isValidBoardMember(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'roleTitle', 'tier', 'section', 'parentMemberId',
+          'period', 'duty', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    // 3. Board Contacts (PII Isolated - Strictly Admin only)
+    match /board_contacts/{memberId} {
+      allow get: if isAdmin() && isValidId(memberId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(memberId)
+        && isValidBoardContact(incoming())
+        && incoming().memberId == memberId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(memberId)
+        && isValidBoardContact(incoming())
+        && incoming().memberId == existing().memberId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    // 4. Finance Ledgers & Transactions (Public transparency read, Admin write)
+    match /finance_ledgers/{ledgerId} {
+      allow get: if isValidId(ledgerId);
+      allow list: if resource.data.orderIndex >= 0;
+      allow create: if isAdmin() && isValidId(ledgerId)
+        && isValidFinanceLedger(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(ledgerId)
+        && isValidFinanceLedger(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'orderIndex', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(ledgerId) && existing().isDefault == false;
+
+      match /transactions/{txId} {
+        allow get: if isValidId(ledgerId) && isValidId(txId);
+        allow list: if isValidId(ledgerId) && resource.data.ledgerId == ledgerId;
+        allow create: if isAdmin() && isValidId(ledgerId) && isValidId(txId)
+          && isValidFinanceTransaction(incoming(), ledgerId)
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/finance_ledgers/$(ledgerId));
+        allow update: if isAdmin() && isValidId(ledgerId) && isValidId(txId)
+          && isValidFinanceTransaction(incoming(), ledgerId)
+          && incoming().ledgerId == existing().ledgerId
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'description', 'income', 'expense', 'updatedAt']);
+        allow delete: if isAdmin() && isValidId(ledgerId) && isValidId(txId)
+          && exists(/databases/$(database)/documents/finance_ledgers/$(ledgerId));
+      }
+    }
+
+    // 5. Friday Schedules (Public read, Admin write)
+    match /friday_schedules/{scheduleId} {
+      allow get: if isValidId(scheduleId);
+      allow list: if resource.data.date >= '0000-00-00';
+      allow create: if isAdmin() && isValidId(scheduleId)
+        && isValidFridaySchedule(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(scheduleId)
+        && isValidFridaySchedule(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'date', 'pasaran', 'imam', 'khatib', 'muadzin', 'khutbahTheme', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(scheduleId);
+    }
+
+    // 6. Eid Schedules (Public read, Admin write)
+    match /eid_schedules/{scheduleId} {
+      allow get: if isValidId(scheduleId);
+      allow list: if resource.data.date >= '0000-00-00';
+      allow create: if isAdmin() && isValidId(scheduleId)
+        && isValidEidSchedule(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(scheduleId)
+        && isValidEidSchedule(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'holidayType', 'hijriYear', 'date', 'time', 'location',
+          'imam', 'khatib', 'bilal', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(scheduleId);
+    }
+
+    // 7. Prayer Config (Public read, Admin write)
+    match /prayer_config/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(docId)
+        && isValidPrayerConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(docId)
+        && isValidPrayerConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'locationName', 'latitude', 'longitude', 'timezoneOffset',
+          'ihtiyatMinutes', 'method',
+          'reminderEnabled', 'reminderMinutesBefore', 'reminderPauseMinutesBefore',
+          'reminderPrayers', 'reminderAudioName', 'reminderAudioNames', 'reminderAudioUrls',
+          'reminderVolume', 'reminderLoop',
+          'adzanDisplayMinutes', 'iqomahEnabled', 'iqomahWaitMinutes', 'iqomahReminderText',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 8. Admins (Strictly Admin only)
+    match /admins/{uid} {
+      allow get: if isAdmin() && isValidId(uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role']);
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // 9. Ramadhan Takjil (Public read, Admin write)
+    match /ramadhan_takjil/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.orderIndex >= 0;
+      allow create: if isAdmin() && isValidId(itemId)
+        && isValidRamadhanTakjil(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId)
+        && isValidRamadhanTakjil(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ramadhanDay', 'date', 'donorName',
+          'warga1', 'warga2', 'warga3', 'warga4', 'warga5',
+          'menu', 'portions', 'notes', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // 10. Ramadhan Ngaji (Public read, Admin write)
+    match /ramadhan_ngaji/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.orderIndex >= 0;
+      allow create: if isAdmin() && isValidId(itemId)
+        && isValidRamadhanNgaji(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId)
+        && isValidRamadhanNgaji(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ramadhanDay', 'date', 'activityType', 'time', 'leaderName', 'topic', 'notes', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // 11. Inventory Items (Public read, Admin write)
+    match /inventory_items/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.orderIndex >= 0;
+      allow create: if isAdmin() && isValidId(itemId)
+        && isValidInventoryItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId)
+        && isValidInventoryItem(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'quantity', 'unit', 'condition',
+          'acquiredYear', 'location', 'estimatedValue', 'notes', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // 12. Zakat Records (Public transparency read, Admin write)
+    match /zakat_records/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.orderIndex >= 0;
+      allow create: if isAdmin() && isValidId(itemId)
+        && isValidZakatRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId)
+        && isValidZakatRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'recordType', 'year', 'date', 'donorName', 'soulCount', 'riceKg',
+          'amount', 'status', 'notes', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // 12b. Zakat Recipients / Mustahik (Public transparency read, Admin write)
+    match /zakat_recipients/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.orderIndex >= 0;
+      allow create: if isAdmin() && isValidId(itemId)
+        && isValidZakatRecipient(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId)
+        && isValidZakatRecipient(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'year', 'programType', 'name', 'category', 'shareWeight', 'status', 'notes', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // 13. Qurban Records (Public read, Admin write)
+    match /qurban_records/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.orderIndex >= 0;
+      allow create: if isAdmin() && isValidId(itemId)
+        && isValidQurbanRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId)
+        && isValidQurbanRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'year', 'animalType', 'groupLabel', 'shohibulNames', 'estimatedWeightKg',
+          'portions', 'status', 'notes', 'orderIndex', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // 14. Agenda Events (Public read, Admin write)
+    match /agenda_events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if resource.data.date >= '0000-00-00';
+      allow create: if isAdmin() && isValidId(eventId)
+        && isValidAgendaEvent(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(eventId)
+        && isValidAgendaEvent(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'date', 'time', 'location',
+          'pic', 'status', 'description', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+  }
+}

@@ -1,0 +1,407 @@
+{
+  "entities": {
+    "MosqueProfile": {
+      "title": "MosqueProfile",
+      "description": "Identitas, logo, sejarah, visi misi, dan fasilitas Masjid Baitul Mahmud.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "logoDataUrl": { "type": "string", "maxLength": 300000 },
+        "heroPhotoDataUrl": { "type": "string", "maxLength": 350000 },
+        "tvBgPhotoDataUrl": { "type": "string", "maxLength": 350000 },
+        "foundedYear": { "type": "string", "maxLength": 20 },
+        "landArea": { "type": "string", "maxLength": 80 },
+        "buildingArea": { "type": "string", "maxLength": 80 },
+        "capacity": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "history": { "type": "string", "maxLength": 3000 },
+        "vision": { "type": "string", "maxLength": 1000 },
+        "mission": { "type": "string", "maxLength": 2000 },
+        "facilities": { "type": "string", "maxLength": 1500 },
+        "runningTextEnabled": { "type": "boolean" },
+        "runningText": { "type": "string", "maxLength": 500 },
+        "runningTextColor": { "type": "string", "maxLength": 20 },
+        "runningTextBgColor": { "type": "string", "maxLength": 20 },
+        "runningTextSpeed": { "type": "number" },
+        "zakatFitrahRiceManual": { "type": "number" },
+        "zakatFitrahAmountManual": { "type": "number" },
+        "zakatMalAmountManual": { "type": "number" },
+        "fidyahRiceManual": { "type": "number" },
+        "fidyahAmountManual": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "address", "updatedAt"]
+    },
+    "BoardMember": {
+      "title": "BoardMember",
+      "description": "Data pengurus takmir Masjid Baitul Mahmud untuk daftar pengurus dan bagan struktur otomatis.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roleTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tier": { "type": "number" },
+        "section": { "type": "string", "maxLength": 100 },
+        "parentMemberId": { "type": "string", "maxLength": 128 },
+        "period": { "type": "string", "maxLength": 60 },
+        "duty": { "type": "string", "maxLength": 300 },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "roleTitle", "tier", "section", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "BoardContact": {
+      "title": "BoardContact",
+      "description": "Kontak pribadi pengurus (terisolasi untuk akses admin).",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "phone", "updatedAt"]
+    },
+    "FinanceLedger": {
+      "title": "FinanceLedger",
+      "description": "Tab laporan keuangan terpisah (Kas Masjid, Keuangan Pembangunan Masjid, dan laporan kegiatan lainnya).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 300 },
+        "isDefault": { "type": "boolean" },
+        "orderIndex": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "isDefault", "orderIndex", "createdBy", "createdAt", "updatedAt"]
+    },
+    "FinanceTransaction": {
+      "title": "FinanceTransaction",
+      "description": "Catatan transaksi keuangan pada tab laporan tertentu.",
+      "type": "object",
+      "properties": {
+        "ledgerId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "income": { "type": "number" },
+        "expense": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ledgerId", "date", "description", "income", "expense", "createdBy", "createdAt", "updatedAt"]
+    },
+    "FridaySchedule": {
+      "title": "FridaySchedule",
+      "description": "Jadwal Imam, Khatib, dan Muadzin Sholat Jum'at.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "pasaran": { "type": "string", "maxLength": 40 },
+        "imam": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "khatib": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "muadzin": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "khutbahTheme": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "imam", "khatib", "muadzin", "createdAt", "updatedAt"]
+    },
+    "EidSchedule": {
+      "title": "EidSchedule",
+      "description": "Jadwal Sholat Idul Fitri dan Idul Adha.",
+      "type": "object",
+      "properties": {
+        "holidayType": { "type": "string", "enum": ["Idul Fitri", "Idul Adha"], "maxLength": 30 },
+        "hijriYear": { "type": "string", "maxLength": 30 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "time": { "type": "string", "maxLength": 20 },
+        "location": { "type": "string", "maxLength": 200 },
+        "imam": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "khatib": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "bilal": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["holidayType", "hijriYear", "date", "time", "imam", "khatib", "bilal", "createdAt", "updatedAt"]
+    },
+    "PrayerConfig": {
+      "title": "PrayerConfig",
+      "description": "Konfigurasi koordinat, penyesuaian jadwal sholat, dan pengingat suara sebelum adzan.",
+      "type": "object",
+      "properties": {
+        "locationName": { "type": "string", "maxLength": 150 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "timezoneOffset": { "type": "number" },
+        "ihtiyatMinutes": { "type": "number" },
+        "method": { "type": "string", "maxLength": 60 },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderMinutesBefore": { "type": "number" },
+        "reminderPauseMinutesBefore": { "type": "number" },
+        "reminderPrayers": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["imsak", "subuh", "dzuhur", "ashar", "maghrib", "isya"] }
+        },
+        "reminderAudioName": { "type": "string", "maxLength": 150 },
+        "reminderAudioNames": {
+          "type": "object",
+          "properties": {
+            "imsak": { "type": "string", "maxLength": 150 },
+            "subuh": { "type": "string", "maxLength": 150 },
+            "dzuhur": { "type": "string", "maxLength": 150 },
+            "ashar": { "type": "string", "maxLength": 150 },
+            "maghrib": { "type": "string", "maxLength": 150 },
+            "isya": { "type": "string", "maxLength": 150 }
+          }
+        },
+        "reminderAudioUrls": {
+          "type": "object",
+          "properties": {
+            "imsak": { "type": "string", "maxLength": 500 },
+            "subuh": { "type": "string", "maxLength": 500 },
+            "dzuhur": { "type": "string", "maxLength": 500 },
+            "ashar": { "type": "string", "maxLength": 500 },
+            "maghrib": { "type": "string", "maxLength": 500 },
+            "isya": { "type": "string", "maxLength": 500 }
+          }
+        },
+        "reminderVolume": { "type": "number" },
+        "reminderLoop": { "type": "boolean" },
+        "adzanDisplayMinutes": { "type": "number" },
+        "iqomahEnabled": { "type": "boolean" },
+        "iqomahWaitMinutes": {
+          "type": "object",
+          "properties": {
+            "subuh": { "type": "number" },
+            "dzuhur": { "type": "number" },
+            "ashar": { "type": "number" },
+            "maghrib": { "type": "number" },
+            "isya": { "type": "number" }
+          }
+        },
+        "iqomahReminderText": { "type": "string", "maxLength": 250 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["locationName", "latitude", "longitude", "timezoneOffset", "ihtiyatMinutes", "method", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar pengguna pengurus/admin yang berhak mengelola data masjid.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 150 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "bendahara", "sekretaris"], "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "role", "createdAt"]
+    },
+    "RamadhanTakjil": {
+      "title": "RamadhanTakjil",
+      "description": "Jadwal penyediaan takjil berbuka puasa selama bulan Ramadhan dengan 5 nama warga per hari.",
+      "type": "object",
+      "properties": {
+        "ramadhanDay": { "type": "number" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "donorName": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "warga1": { "type": "string", "maxLength": 120 },
+        "warga2": { "type": "string", "maxLength": 120 },
+        "warga3": { "type": "string", "maxLength": 120 },
+        "warga4": { "type": "string", "maxLength": 120 },
+        "warga5": { "type": "string", "maxLength": 120 },
+        "menu": { "type": "string", "maxLength": 200 },
+        "portions": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ramadhanDay", "date", "donorName", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "RamadhanNgaji": {
+      "title": "RamadhanNgaji",
+      "description": "Jadwal ngaji, tadarus Al-Qur'an, dan kultum Ramadhan.",
+      "type": "object",
+      "properties": {
+        "ramadhanDay": { "type": "number" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "activityType": { "type": "string", "maxLength": 100 },
+        "time": { "type": "string", "maxLength": 40 },
+        "leaderName": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ramadhanDay", "date", "activityType", "leaderName", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Data inventaris dan aset Masjid Baitul Mahmud.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "condition": { "type": "string", "enum": ["Baik", "Perlu Perbaikan", "Rusak"], "maxLength": 30 },
+        "acquiredYear": { "type": "string", "maxLength": 20 },
+        "location": { "type": "string", "maxLength": 120 },
+        "estimatedValue": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "quantity", "unit", "condition", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "ZakatRecord": {
+      "title": "ZakatRecord",
+      "description": "Pencatatan zakat fitrah, zakat mal, fidyah, dan infaq zakat Masjid Baitul Mahmud.",
+      "type": "object",
+      "properties": {
+        "recordType": { "type": "string", "enum": ["Fitrah", "Mal", "Fidyah", "Infaq Zakat"], "maxLength": 30 },
+        "year": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "donorName": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "soulCount": { "type": "number" },
+        "riceKg": { "type": "number" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Diterima", "Tersalurkan"], "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordType", "year", "date", "donorName", "soulCount", "riceKg", "amount", "status", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "ZakatRecipient": {
+      "title": "ZakatRecipient",
+      "description": "Daftar penerima zakat (mustahik) untuk perhitungan pembagian otomatis zakat fitrah dan zakat mal.",
+      "type": "object",
+      "properties": {
+        "year": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "programType": { "type": "string", "enum": ["Fitrah", "Mal", "Fidyah"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "category": { "type": "string", "enum": ["Fakir", "Miskin", "Amil", "Muallaf", "Riqab", "Gharim", "Fisabilillah", "Ibnu Sabil"], "maxLength": 30 },
+        "shareWeight": { "type": "number" },
+        "status": { "type": "string", "enum": ["Terdaftar", "Diterima"], "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["year", "name", "category", "shareWeight", "status", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "QurbanRecord": {
+      "title": "QurbanRecord",
+      "description": "Pencatatan hewan qurban, shohibul qurban, dan estimasi porsi pembagian daging.",
+      "type": "object",
+      "properties": {
+        "year": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "animalType": { "type": "string", "enum": ["Sapi", "Kerbau", "Kambing", "Domba"], "maxLength": 20 },
+        "groupLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shohibulNames": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "estimatedWeightKg": { "type": "number" },
+        "portions": { "type": "number" },
+        "status": { "type": "string", "enum": ["Terdaftar", "Disembelih", "Terbagikan"], "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["year", "animalType", "groupLabel", "shohibulNames", "estimatedWeightKg", "portions", "status", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "AgendaEvent": {
+      "title": "AgendaEvent",
+      "description": "Agenda kegiatan, pengajian rutin, TPA, kerja bakti, dan rapat takmir.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "category": { "type": "string", "enum": ["Pengajian Rutin", "TPA / Pendidikan", "Kerja Bakti", "Santunan Sosial", "Rapat Takmir", "Hari Besar Islam", "Lainnya"], "maxLength": 40 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "time": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "pic": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Mendatang", "Berlangsung", "Selesai"], "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "date", "time", "location", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/mosque_profile/{docId}": {
+      "schema": { "$ref": "#/entities/MosqueProfile" },
+      "description": "Profil utama dan logo Masjid Baitul Mahmud"
+    },
+    "/board_members/{memberId}": {
+      "schema": { "$ref": "#/entities/BoardMember" },
+      "description": "Daftar pengurus takmir dan struktur organisasi"
+    },
+    "/board_contacts/{memberId}": {
+      "schema": { "$ref": "#/entities/BoardContact" },
+      "description": "Nomor kontak pribadi pengurus (hanya admin)"
+    },
+    "/finance_ledgers/{ledgerId}": {
+      "schema": { "$ref": "#/entities/FinanceLedger" },
+      "description": "Tab laporan keuangan terpisah"
+    },
+    "/finance_ledgers/{ledgerId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/FinanceTransaction" },
+      "description": "Transaksi masuk dan keluar dalam masing-masing tab keuangan"
+    },
+    "/friday_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/FridaySchedule" },
+      "description": "Jadwal Imam, Khatib, dan Muadzin Sholat Jum'at"
+    },
+    "/eid_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/EidSchedule" },
+      "description": "Jadwal Sholat Idul Fitri dan Idul Adha"
+    },
+    "/prayer_config/{docId}": {
+      "schema": { "$ref": "#/entities/PrayerConfig" },
+      "description": "Pengaturan koordinat jadwal sholat"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Akun pengurus masjid yang terotorisasi"
+    },
+    "/ramadhan_takjil/{itemId}": {
+      "schema": { "$ref": "#/entities/RamadhanTakjil" },
+      "description": "Jadwal takjil berbuka puasa Ramadhan"
+    },
+    "/ramadhan_ngaji/{itemId}": {
+      "schema": { "$ref": "#/entities/RamadhanNgaji" },
+      "description": "Jadwal ngaji, tadarus, dan kultum Ramadhan"
+    },
+    "/inventory_items/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Inventaris dan aset Masjid Baitul Mahmud"
+    },
+    "/zakat_records/{itemId}": {
+      "schema": { "$ref": "#/entities/ZakatRecord" },
+      "description": "Catatan zakat fitrah, zakat mal, dan fidyah"
+    },
+    "/zakat_recipients/{itemId}": {
+      "schema": { "$ref": "#/entities/ZakatRecipient" },
+      "description": "Daftar penerima zakat (mustahik) dan perhitungan pembagian otomatis"
+    },
+    "/qurban_records/{itemId}": {
+      "schema": { "$ref": "#/entities/QurbanRecord" },
+      "description": "Daftar hewan qurban dan shohibul qurban"
+    },
+    "/agenda_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AgendaEvent" },
+      "description": "Agenda kegiatan, pengajian, dan kerja bakti masjid"
+    }
+  }
+}

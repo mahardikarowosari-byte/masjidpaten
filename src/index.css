@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-arabic: 'Amiri', Georgia, serif;
+  }
+
+  html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #FAF9F5;
+    color: #1C1917;
+  }
+
+  .font-display {
+    font-family: var(--font-sans);
+  }
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Islamic geometric border pattern */
+.islamic-lattice-bg {
+  background-color: #0D4A30;
+  background-image: radial-gradient(rgba(217, 179, 98, 0.14) 1px, transparent 1px),
+    radial-gradient(rgba(217, 179, 98, 0.08) 1px, #0D4A30 1px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+/* SweetAlert2 High-Contrast Islamic Emerald Theme Customization */
+.swal2-popup.masjid-swal-popup {
+  border-radius: 0.875rem;
+  border: 1px solid #E7E5E4;
+  font-family: var(--font-sans) !important;
+  padding: 1.75rem;
+  color: #1C1917 !important;
+}
+
+.swal2-title.masjid-swal-title {
+  font-family: var(--font-sans) !important;
+  color: #1C1917 !important;
+  font-weight: 700 !important;
+  font-size: 1.3rem !important;
+}
+
+.swal2-html-container {
+  font-family: var(--font-sans) !important;
+  color: #44403C !important;
+}
+
+.swal2-actions {
+  gap: 0.625rem !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+}
+
+.swal2-confirm.masjid-swal-confirm,
+.swal2-styled.masjid-swal-confirm {
+  background-color: #0F5132 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #0B3D25 !important;
+  border-radius: 0.5rem !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  padding: 0.625rem 1.25rem !important;
+  cursor: pointer !important;
+}
+
+.swal2-confirm.masjid-swal-confirm:hover,
+.swal2-styled.masjid-swal-confirm:hover {
+  background-color: #0B3D25 !important;
+  color: #FFFFFF !important;
+}
+
+.swal2-confirm.masjid-swal-confirm-danger,
+.swal2-styled.masjid-swal-confirm-danger {
+  background-color: #B91C1C !important;
+  color: #FFFFFF !important;
+  border: 1px solid #991B1B !important;
+  border-radius: 0.5rem !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  padding: 0.625rem 1.25rem !important;
+  cursor: pointer !important;
+}
+
+.swal2-confirm.masjid-swal-confirm-danger:hover,
+.swal2-styled.masjid-swal-confirm-danger:hover {
+  background-color: #991B1B !important;
+  color: #FFFFFF !important;
+}
+
+.swal2-deny.masjid-swal-deny,
+.swal2-styled.masjid-swal-deny {
+  background-color: #FEF3C7 !important;
+  color: #78350F !important;
+  border: 1px solid #F59E0B !important;
+  border-radius: 0.5rem !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  padding: 0.625rem 1.25rem !important;
+  cursor: pointer !important;
+}
+
+.swal2-deny.masjid-swal-deny:hover,
+.swal2-styled.masjid-swal-deny:hover {
+  background-color: #FDE68A !important;
+  color: #78350F !important;
+}
+
+.swal2-cancel.masjid-swal-cancel,
+.swal2-styled.masjid-swal-cancel {
+  background-color: #F5F5F4 !important;
+  color: #1C1917 !important;
+  border: 1px solid #D6D3D1 !important;
+  border-radius: 0.5rem !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  padding: 0.625rem 1.25rem !important;
+  cursor: pointer !important;
+}
+
+.swal2-cancel.masjid-swal-cancel:hover,
+.swal2-styled.masjid-swal-cancel:hover {
+  background-color: #E7E5E4 !important;
+  color: #1C1917 !important;
+}
+
+/* Print Styles */
+@media print {
+  @page {
+    size: 215mm 330mm;
+    margin: 10mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-family: var(--font-sans) !important;
+    font-size: 10.5pt;
+  }
+
+  body *, h1, h2, h3, h4, h5, h6, table, th, td {
+    font-family: var(--font-sans) !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  th {
+    background: #E8F3EE !important;
+    color: #0B3D25 !important;
+    font-weight: 700 !important;
+    border: 1px solid #94A3B8 !important;
+    border-bottom: 1.5px solid #0F5132 !important;
+    padding: 6px 8px !important;
+  }
+
+  td {
+    border: 1px solid #CBD5E1 !important;
+    padding: 6px 8px !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@keyframes masjid-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.running-text-track {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation-name: masjid-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.running-text-wrapper:hover .running-text-track {
+  animation-play-state: paused;
+}
+

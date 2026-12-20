@@ -1,0 +1,6 @@
+{
+  "name": "Masjid Baitul Mahmud",
+  "description": "Sistem Informasi Manajemen, Keuangan, Kepengurusan, dan Jadwal Ibadah Masjid Baitul Mahmud — Dk. Paten, Ds. Rowosari, Kec. Limpung, Kab. Batang.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
