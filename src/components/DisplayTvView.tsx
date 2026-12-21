@@ -412,7 +412,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
 
       {/* Top Bar (Clean Broadcast View — large day & date beside mosque name, no visible Login button) */}
       <div
-        className={`relative z-10 border-b px-4 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-4 sm:gap-6 shrink-0 ${
+        className={`relative z-10 border-b px-4 sm:px-7 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-4 sm:gap-6 shrink-0 ${
           hasCustomBg
             ? 'bg-white/45 border-white/60 shadow-sm'
             : 'bg-white/90 border-emerald-600/25 shadow-sm'
@@ -420,11 +420,11 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
       >
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="rounded-xl p-1.5 bg-white/90 border border-emerald-300/70 shrink-0 shadow-xs">
-            <MosqueLogo logoDataUrl={profile.logoDataUrl} className="w-10 h-10 sm:w-14 sm:h-14" />
+            <MosqueLogo logoDataUrl={profile.logoDataUrl} className="w-10 h-10 sm:w-11 sm:h-11" />
           </div>
           <div className="min-w-0">
             <h1
-              className="text-lg sm:text-3xl font-extrabold tracking-tight text-[#073B23] leading-tight"
+              className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#073B23] leading-tight"
               style={hasCustomBg ? { textShadow: '0 1px 10px rgba(255,255,255,0.95), 0 0 3px rgba(255,255,255,0.95)' } : undefined}
             >
               {profile.name}
@@ -442,33 +442,33 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
           className="text-left sm:text-right shrink-0 sm:pl-6 sm:border-l sm:border-emerald-900/15"
           style={hasCustomBg ? { textShadow: '0 1px 10px rgba(255,255,255,0.95), 0 0 3px rgba(255,255,255,0.95)' } : undefined}
         >
-          <div className="text-base sm:text-3xl xl:text-[32px] font-extrabold tracking-tight text-[#052E1B] leading-tight">
+          <div className="text-base sm:text-2xl font-extrabold tracking-tight text-[#052E1B] leading-tight">
             {national.fullDate}
           </div>
-          <div className="text-sm sm:text-lg font-extrabold text-amber-900 whitespace-nowrap mt-0.5">
+          <div className="text-sm sm:text-base font-extrabold text-amber-900 whitespace-nowrap mt-0.5">
             {hijri}
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="tv-main relative z-10 flex-none lg:flex-1 px-3 sm:px-7 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start lg:items-stretch lg:min-h-0">
+      <div className="tv-main relative z-10 flex-none lg:flex-1 px-3 sm:px-6 py-3 sm:py-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-stretch lg:min-h-0">
         {/* Left: Crisp Giant Clock + Next Prayer Countdown */}
         <div
-          className={`lg:col-span-5 flex flex-col justify-start lg:justify-center items-center text-center rounded-2xl p-4 sm:p-8 border-2 shadow-lg ${
+          className={`lg:col-span-5 flex flex-col justify-start lg:justify-center items-center text-center rounded-2xl p-4 sm:p-5 border-2 shadow-lg lg:min-h-0 lg:overflow-hidden ${
             hasCustomBg
               ? 'bg-white/40 border-white/75'
               : 'bg-white/92 border-emerald-600/20'
           }`}
         >
           <p
-            className="font-arabic text-2xl sm:text-3xl text-[#063620] mb-2 font-bold"
+            className="font-arabic text-2xl sm:text-[clamp(1.25rem,3.2vh,1.875rem)] text-[#063620] mb-1.5 font-bold"
             style={hasCustomBg ? { textShadow: '0 1px 12px rgba(255,255,255,0.98), 0 0 4px rgba(255,255,255,0.98)' } : undefined}
           >
             بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
           </p>
           <div
-            className="tv-clock text-5xl sm:text-7xl xl:text-8xl font-extrabold tracking-tight tabular-nums text-[#052E1B] leading-none"
+            className="tv-clock text-5xl sm:text-[clamp(3rem,10vh,6rem)] font-extrabold tracking-tight tabular-nums text-[#052E1B] leading-none"
             style={hasCustomBg ? { textShadow: '0 2px 14px rgba(255,255,255,0.98), 0 0 4px rgba(255,255,255,0.98)' } : undefined}
           >
             {national.timeStr}
@@ -481,12 +481,12 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
             <div>KECAMATAN LIMPUNG KABUPATEN BATANG JAWA TENGAH</div>
           </div>
 
-          <div className="w-full max-w-md mt-7 bg-[#0F5132]/85 text-white border-2 border-amber-300/80 rounded-2xl px-5 py-4 shadow-md">
+          <div className="w-full max-w-md mt-4 bg-[#0F5132]/85 text-white border-2 border-amber-300/80 rounded-2xl px-5 py-3 shadow-md">
             <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-amber-200 uppercase tracking-wider">
               <Clock className="w-4 h-4 shrink-0" />
               <span>Menuju Waktu {nextPrayerInfo.label} ({nextPrayerInfo.time})</span>
             </div>
-            <div className="text-4xl sm:text-5xl font-extrabold text-white tabular-nums mt-2 tracking-wider">
+            <div className="text-4xl sm:text-[clamp(2rem,6vh,3rem)] font-extrabold text-white tabular-nums mt-1.5 tracking-wider">
               {formatCountdown(nextPrayerInfo.remaining)}
             </div>
           </div>
@@ -557,10 +557,10 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
         </div>
 
         {/* Right: Transparent Info Panels (Rotating Schedule + Finance + Agenda) */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start lg:content-stretch">
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start lg:content-stretch lg:min-h-0">
           {/* Rotating Card: Sholat Jum'at / Program Ramadhan / Sholat Hari Raya */}
           <div
-            className={`rounded-2xl p-5 flex flex-col justify-between border shadow-md ${
+            className={`rounded-2xl p-4 flex flex-col justify-between border shadow-md lg:min-h-0 lg:overflow-hidden ${
               hasCustomBg ? 'bg-white/40 border-white/75' : 'bg-white/92 border-emerald-600/20'
             }`}
           >
@@ -637,20 +637,20 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
                       >
                         {formatDateIndo(upcomingFriday.date)}
                       </div>
-                      <div className="mt-4 space-y-2 text-sm">
-                        <div className="flex justify-between gap-2 bg-white/70 border border-white/80 rounded-lg px-3 py-2">
+                      <div className="mt-3 space-y-1.5 text-sm">
+                        <div className="flex justify-between gap-2 bg-white/70 border border-white/80 rounded-lg px-3 py-1.5">
                           <span className="text-stone-800 font-bold">Muadzin</span>
                           <span className="font-extrabold text-stone-950 text-right">
                             {upcomingFriday.muadzin}
                           </span>
                         </div>
-                        <div className="flex justify-between gap-2 bg-white/70 border border-white/80 rounded-lg px-3 py-2">
+                        <div className="flex justify-between gap-2 bg-white/70 border border-white/80 rounded-lg px-3 py-1.5">
                           <span className="text-stone-800 font-bold">Khatib</span>
                           <span className="font-extrabold text-stone-950 text-right">
                             {upcomingFriday.khatib}
                           </span>
                         </div>
-                        <div className="flex justify-between gap-2 bg-amber-100/80 border border-amber-300 rounded-lg px-3 py-2">
+                        <div className="flex justify-between gap-2 bg-amber-100/80 border border-amber-300 rounded-lg px-3 py-1.5">
                           <span className="text-amber-950 font-bold">Imam</span>
                           <span className="font-extrabold text-[#063620] text-right">
                             {upcomingFriday.imam}
@@ -738,19 +738,19 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
                     {formatDateIndo(upcomingEid.date)} · Pukul {upcomingEid.time} WIB
                   </div>
                   <div className="mt-3 space-y-2 text-sm">
-                    <div className="flex justify-between gap-2 bg-amber-100/80 border border-amber-300 rounded-lg px-3 py-2">
+                    <div className="flex justify-between gap-2 bg-amber-100/80 border border-amber-300 rounded-lg px-3 py-1.5">
                       <span className="text-amber-950 font-bold">Imam</span>
                       <span className="font-extrabold text-[#063620] text-right">
                         {upcomingEid.imam}
                       </span>
                     </div>
-                    <div className="flex justify-between gap-2 bg-white/70 border border-white/80 rounded-lg px-3 py-2">
+                    <div className="flex justify-between gap-2 bg-white/70 border border-white/80 rounded-lg px-3 py-1.5">
                       <span className="text-stone-800 font-bold">Khatib</span>
                       <span className="font-extrabold text-stone-950 text-right">
                         {upcomingEid.khatib}
                       </span>
                     </div>
-                    <div className="flex justify-between gap-2 bg-white/70 border border-white/80 rounded-lg px-3 py-2">
+                    <div className="flex justify-between gap-2 bg-white/70 border border-white/80 rounded-lg px-3 py-1.5">
                       <span className="text-stone-800 font-bold">Bilal</span>
                       <span className="font-extrabold text-stone-950 text-right">
                         {upcomingEid.bilal}
@@ -764,7 +764,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
 
           {/* Laporan Saldo Keuangan */}
           <div
-            className={`rounded-2xl p-5 flex flex-col justify-between border shadow-md ${
+            className={`rounded-2xl p-4 flex flex-col justify-between border shadow-md lg:min-h-0 lg:overflow-hidden ${
               hasCustomBg ? 'bg-white/40 border-white/75' : 'bg-white/92 border-emerald-600/20'
             }`}
           >
@@ -776,27 +776,31 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
                 <Wallet className="w-4 h-4 shrink-0" />
                 <span>Informasi Saldo Kas</span>
               </div>
-              <div className="mt-3 bg-white/75 border border-emerald-300/80 rounded-xl p-3.5">
+              <div className="mt-2.5 bg-white/75 border border-emerald-300/80 rounded-xl px-3 py-2.5">
                 <div className="text-xs text-[#064E3B] font-extrabold">Saldo Kas Masjid</div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#063620] tabular-nums mt-0.5">
+                <div className="text-2xl sm:text-[clamp(1.375rem,3.6vh,1.875rem)] font-extrabold text-[#063620] tabular-nums mt-0.5">
                   {formatRupiah(financeTotals.kasBalance)}
                 </div>
               </div>
-              <div className="mt-3 space-y-1.5 text-sm">
-                {financeTotals.rows.slice(0, 3).map((r) => (
+              <div className="mt-2 space-y-1 text-[13px] leading-snug">
+                {financeTotals.rows.map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-center justify-between gap-2 bg-white/60 rounded-lg px-2.5 py-1.5"
+                    className="flex items-center justify-between gap-2 bg-white/60 rounded-lg px-2.5 py-1"
                   >
                     <span className="text-stone-900 font-bold truncate">{r.title}</span>
-                    <span className="font-extrabold text-stone-950 tabular-nums shrink-0">
+                    <span
+                      className={`font-extrabold tabular-nums shrink-0 ${
+                        r.balance < 0 ? 'text-red-700' : 'text-stone-950'
+                      }`}
+                    >
                       {formatRupiah(r.balance)}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="mt-3 pt-2.5 border-t border-emerald-900/20 flex items-center justify-between bg-white/65 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm">
+            <div className="mt-2 pt-2 border-t border-emerald-900/20 flex items-center justify-between bg-white/65 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm">
               <span className="text-stone-900 font-extrabold">Total Gabungan</span>
               <span className="font-extrabold text-[#063620] tabular-nums">
                 {formatRupiah(financeTotals.totalAll)}
@@ -806,12 +810,12 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
 
           {/* Agenda Mendatang */}
           <div
-            className={`sm:col-span-2 rounded-2xl p-5 border shadow-md ${
+            className={`sm:col-span-2 rounded-2xl p-4 border shadow-md lg:min-h-0 lg:overflow-hidden ${
               hasCustomBg ? 'bg-white/40 border-white/75' : 'bg-white/92 border-emerald-600/20'
             }`}
           >
             <div
-              className="flex items-center gap-2 text-[#063620] text-sm font-extrabold uppercase tracking-wide mb-3"
+              className="flex items-center gap-2 text-[#063620] text-sm font-extrabold uppercase tracking-wide mb-2"
               style={hasCustomBg ? { textShadow: '0 1px 8px rgba(255,255,255,0.95)' } : undefined}
             >
               <CalendarCheck2 className="w-4 h-4 shrink-0" />
@@ -822,7 +826,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
                 {upcomingAgenda.map((ev) => (
                   <div
                     key={ev.id}
-                    className="bg-white/70 border border-white/85 rounded-xl p-3.5"
+                    className="bg-white/70 border border-white/85 rounded-xl p-3"
                   >
                     <div className="text-[11px] font-extrabold text-amber-900 uppercase">
                       {ev.category}
@@ -844,14 +848,14 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
       </div>
 
       {/* Bottom Prayer Times Strip */}
-      <div className="relative z-10 px-4 sm:px-7 pb-4 shrink-0">
+      <div className="relative z-10 px-4 sm:px-6 pb-3 shrink-0">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
           {PRAYER_SLOTS.map((slot) => {
             const isNext = nextPrayerInfo.key === slot.key;
             return (
               <div
                 key={slot.key}
-                className={`rounded-xl px-3 py-3 text-center border-2 transition-all shadow-md last:col-span-2 sm:last:col-span-1 ${
+                className={`rounded-xl px-3 py-2 text-center border-2 transition-all shadow-md last:col-span-2 sm:last:col-span-1 ${
                   isNext
                     ? 'bg-[#0F5132]/90 text-white border-amber-300 lg:scale-[1.03]'
                     : hasCustomBg
@@ -867,7 +871,7 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
                   {slot.label}
                 </div>
                 <div
-                  className={`text-2xl sm:text-3xl font-extrabold tabular-nums mt-0.5 leading-tight ${
+                  className={`text-2xl sm:text-[clamp(1.375rem,3.8vh,1.875rem)] font-extrabold tabular-nums mt-0.5 leading-tight ${
                     isNext ? 'text-white' : 'text-[#052E1B]'
                   }`}
                 >
@@ -885,13 +889,13 @@ export const DisplayTvView: React.FC<DisplayTvViewProps> = ({
         style={{ backgroundColor: runningBg, color: runningColor }}
       >
         <div
-          className="shrink-0 z-10 px-4 py-2.5 flex items-center gap-2 border-r border-white/20 font-bold text-xs sm:text-sm uppercase tracking-wider"
+          className="shrink-0 z-10 px-4 py-2 flex items-center gap-2 border-r border-white/20 font-bold text-xs sm:text-sm uppercase tracking-wider"
           style={{ backgroundColor: runningBg }}
         >
           <Megaphone className="w-4 h-4" />
           <span>Info Masjid</span>
         </div>
-        <div className="flex-1 overflow-hidden py-2.5">
+        <div className="flex-1 overflow-hidden py-2">
           <div
             className="running-text-track text-base sm:text-lg font-semibold"
             style={{ animationDuration: `${runningDuration}s` }}
