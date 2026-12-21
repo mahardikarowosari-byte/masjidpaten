@@ -204,8 +204,17 @@ const distDir = path.join(__dirname, 'dist');
 // tetap boleh di-cache lama.
 app.use(express.static(distDir, {
   setHeaders(res, filePath) {
-    if (filePath.endsWith('index.html')) {
+    if (filePath.endsWith('index.html') || filePath.endsWith('sw.js')) {
+      // index dan service worker tidak boleh tersimpan lama di cache.
       res.setHeader('Cache-Control', 'no-store');
+    }
+    if (filePath.endsWith('manifest.webmanifest')) {
+      res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+    if (filePath.endsWith('sw.js')) {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Service-Worker-Allowed', '/');
     }
   },
 }));

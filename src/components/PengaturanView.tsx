@@ -25,6 +25,7 @@ import type {
 } from '../types/mosque';
 import { FIELD_LIMITS } from '../types/mosque';
 import { MosqueLogo } from './MosqueLogo';
+import { InstallAppButton } from './InstallAppButton';
 import { notifySuccess, notifyWarning } from '../utils/alerts';
 import { fetchPinStatus, isValidFourDigitPin, saveNewPin, verifyPin } from '../utils/pinAuth';
 import {
@@ -450,6 +451,8 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({
           Kelola logo header masjid, foto halaman Profil Masjid, running teks informasi, serta koordinat jadwal sholat.
         </p>
       </div>
+
+      <InstallAppButton variant="card" />
 
       {/* Pengaturan Running Teks */}
       <div className="bg-white border border-stone-200 rounded-xl p-6">

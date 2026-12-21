@@ -15,6 +15,7 @@ import {
 import type { MenuTab, MosqueProfile } from '../types/mosque';
 import { formatHijriDate, formatNationalDate } from '../utils/islamicDates';
 import { MosqueLogo } from './MosqueLogo';
+import { InstallAppButton } from './InstallAppButton';
 
 interface HeaderProps {
   profile: MosqueProfile;
@@ -132,6 +133,8 @@ export const Header: React.FC<HeaderProps> = ({
               );
             })}
           </nav>
+
+          <InstallAppButton />
 
           {onLogout && (
             <button
